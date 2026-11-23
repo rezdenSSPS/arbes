@@ -3,7 +3,7 @@
 Multiplayerová FPS ze světa airsoftu pro až 8 hráčů. Školní projekt DPM (Denis Řezníček).
 Unity 6.6 (URP), Netcode for GameObjects, Unity Relay.
 
-- **Stáhnout hru (v0.2.1, macOS a Windows):** <https://rezdenssps.itch.io/airsoft>
+- **Stáhnout hru (v0.4.0, macOS a Windows):** <https://rezdenssps.itch.io/airsoft>
 - **Repozitář:** <https://github.com/rezdenSSPS/arbes>
 - **Vývojový deník:** [DEVLOG.md](DEVLOG.md)
 - **Build a vydání:** [docs/BUILD.md](docs/BUILD.md)
@@ -252,7 +252,7 @@ vše ostatní dostane MeshCollider. Jméno materiálu v Blenderu určuje zvuk kr
 
 ### Build a vydání
 Podrobně v [docs/BUILD.md](docs/BUILD.md). Jsou dvě cesty:
-- **Lokálně** v Unity (batch mode) a nahrání na itch.io nástrojem **butler**. Takhle vznikla vydání v0.2.0 a v0.2.1.
+- **Lokálně** v Unity (batch mode) a nahrání na itch.io nástrojem **butler**. Takhle vznikla vydání v0.2.0, v0.2.1 a v0.4.0.
 - **GitHub Actions** (`.github/workflows/build.yml`, GameCI): připravené, ale zatím nespuštěné, chybí secrety s Unity licencí.
 
 ### Struktura projektu
