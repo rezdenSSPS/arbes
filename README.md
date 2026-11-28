@@ -224,11 +224,14 @@ Některé kroky jdou spustit i bez otevřeného editoru (batch mode), např.:
 Další metody: `AirsoftFPS.Editor.AirsoftWarehouseBuilder.RenderMapPreviews` (v batch mode jako samostatný druhý krok)
 a `AirsoftFPS.Editor.ObjectiveMapSetup.UpdateArenaLayout`.
 
-**Pozadí menu** jsou skutečné snímky ze hry (`Assets/Resources/MenuShots/m<mapa>_g<režim>_<n>.jpg`). Fotí je
-`MenuShotsCapture`: odehraje zápas s boty a ve chvíli, kdy bot střílí, vyfotí pohled z první osoby s replikou,
-přes rameno bota a kamerou za botem. Všechny kombinace mapa / režim / zbraň najednou: `tools/menu_shots.sh`
-(Unity s projektem nesmí být otevřené). Menu je prolíná s pomalým posunem a zoomem a dole ukazuje mapu a režim;
-lobby má zase tmavé pozadí.
+**Pozadí menu** jsou krátká videa ze skutečných zápasů (`Assets/Resources/MenuClips/m<mapa>_g<režim>_<n>.mp4`,
+1280 × 720, 30 fps, 6 s, H.264 bez zvuku). Natáčí je `MenuShotsCapture` ve video módu (`MenuShotsCapture.Clips.cs`):
+odehraje zápas s boty a natočí dva záběry bojujícího bota – kameru přes rameno, která ho sleduje, a pomalý oblet
+kolem něj. Během natáčení běží hra na pevných 30 fps (`Time.captureFramerate`), takže je video plynulé, ať se snímek
+kreslí jakkoli dlouho; kóduje se vestavěným `MediaEncoder` (ffmpeg není potřeba). Všechny zápasy najednou:
+`tools/menu_clips.sh`, jen některé: `tools/menu_clips.sh 4 7` (Unity s projektem nesmí být otevřené). Menu videa
+prolíná s mírným zoomem a dole ukazuje mapu a režim. Bez videí se použijí statické snímky
+(`Assets/Resources/MenuShots`, `tools/menu_shots.sh`). Kontrola: `AirsoftFPS.Editor.MenuVideoCheck.RunBatch`.
 
 Nová mapa potřebuje: scénu v build settings, záznam v `MapCatalog.Maps`, komponentu `MapLayout` s body režimů,
 `SpawnPoint`y a náhled v `Resources/MapPreviews`.
@@ -274,21 +277,22 @@ Assets/
     PlayerProfile.cs         lokální profil, statistiky, XP
     MapCatalog.cs, MapLayout.cs, MilsimZone.cs, MinimapHidden.cs, AutoConnect.cs
     UI/                      UIKit (barvy, písma, prvky), UIPoly, GameSettings, SettingsScreen, Minimap, ProfileUI,
-                             MenuShowcase (pozadí menu a lobby ze snímků ze hry)
+                             MenuShowcase (pozadí menu a lobby: videa / snímky ze hry)
     Objectives/              ObjectiveMode, RoundMode, CaptureTheFlag, Domination, Medic, BombMode, VipEscort,
                              ObjectiveHUD, MapManifest
   Editor/                    AirsoftSceneBuilder, AirsoftMapBuilder, AirsoftWarehouseBuilder, AirsoftBlenderMapBuilder,
                              ObjectiveMapSetup, AirsoftAssetSetup, kontroly *LogicCheck / *PlayCheck, MapNavCheck,
-                             MenuShotsCapture (snímky pro pozadí menu)
+                             MenuShotsCapture (videa a snímky pro pozadí menu)
   Scenes/                    AirsoftLobby, AirsoftArena (Town), AirsoftWarehouse, AirsoftOutpost, AirsoftForest
                              (+ složky s NavMeshem)
   Models/Maps/               Outpost.fbx, Forest.fbx (export z Blenderu)
   Prefabs/                   FPSPlayer, Enemy
-  Resources/                 AirsoftUI/Fonts, MapPreviews, MenuShots (pozadí menu), MapManifest.asset
+  Resources/                 AirsoftUI/Fonts, MapPreviews, MenuClips + MenuShots (pozadí menu), MapManifest.asset
   ThirdParty/Quaternius/     low-poly modely (postavy, zbraně, budovy, ulice, příroda, rekvizity)
   DefaultNetworkPrefabs.asset   seznam síťových prefabů
 tools/Blender/                skripty map pro Blender (+ .blend)
-tools/menu_shots.sh          znovu nafotí pozadí menu (zápasy s boty v batch módu)
+tools/menu_clips.sh          znovu natočí videa pro pozadí menu (zápasy s boty v batch módu)
+tools/menu_shots.sh          znovu nafotí statické snímky (záloha bez videí)
 .github/workflows/build.yml  CI build
 docs/BUILD.md                návod na build a itch.io
 DEVLOG.md                    vývojový deník
