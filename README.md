@@ -103,6 +103,7 @@ už používá jiná spuštěná hra na stejném počítači, hostování skonč
 | Prohlídka zbraně | T (zruší ji střelba, míření, přebíjení, sprint nebo přepnutí) |
 | Zbraně | 1 – 0, kolečko myši |
 | Scoreboard | Tab (držet) |
+| Velká mapa (celá aréna, ty, spoluhráči, cíle režimu) | M (znovu M zavře) |
 | Interakce | E (držet): položit / zneškodnit bombu, evakuace VIP, oživení medikem |
 | Vzdát se (Medic, když jsi dole) | G (držet) |
 | Další spoluhráč při sledování (Bomb) | levé tlačítko myši / Space |
@@ -151,6 +152,11 @@ místa bomby, trasa VIP), pak se snese do očí hráče a odpočítá se 3-2-1. 
 vyhrává lepší skóre (Juggernaut a One in the Chamber: nejvíc killů, v One in the Chamber při shodě víc zbylých životů),
 při přesné shodě je remíza. V týmových režimech je vypnutý friendly fire. Po spawnu mají hráči 3 s ochranu, která
 skončí prvním výstřelem.
+
+**Velká mapa** (M): celá aréna shora (stejný snímek jako minimapa), vždy severem nahoru; tvoje šipka, spoluhráči
+(jako na minimapě – ve FFA nikdo) a cíle režimu: body v Domination v barvě vlastníka, vlajky v CTF (i u nosiče),
+místa A/B a bomba v Bomb (útočníci ji vidí vždy, obránci až položenou). Hra mezitím běží, můžeš se hýbat; pauza
+nebo konec zápasu mapu zavře.
 
 V zápase je vpravo nahoře **tabulka lídrů**: pořadí jako na scoreboardu (Tab), prvních pět hráčů s počtem killů
 (v Milsimu a Medicu zásahů), v týmových režimech v barvách týmů; vlastní řádek je zvýrazněný a když nejsi v první

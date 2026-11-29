@@ -41,6 +41,7 @@ namespace AirsoftFPS
         // HUD callback
         public System.Action<string, int, int, int> OnAmmoChanged;
         public System.Action<Vector3> OnHitMarker;
+        public System.Action OnShot;   // local trigger pull (ProfileTracker: accuracy on the results screen)
 
         // ───── Animation / effects state ─────
         Vector3 weaponRestPos;
@@ -1032,6 +1033,7 @@ namespace AirsoftFPS
             int bb = PlayerProfile.BbIndex;   // BB weight from the loadout (Armory)
 
             ShootRpc(shot, weaponIdx, origin, dir, seed, aimed, (byte)bb);
+            OnShot?.Invoke();
             AirsoftAudio.Shot(w, origin, true);
             SpawnBBs(w, origin, dir, seed, aimed, bb, hit =>
             {

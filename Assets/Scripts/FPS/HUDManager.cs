@@ -901,6 +901,15 @@ namespace AirsoftFPS
                 SetStat(2, Ordinal(place), "PLACE");
             }
 
+            // second row: from this client's own tracking of the match (PlayerProfile.LastMatch, committed
+            // the moment the results came in)
+            var lm = PlayerProfile.LastMatch;
+            bool fresh = lm != null && lm.completed && lm.time >= resultsStart - 1f;
+            int shots = fresh ? lm.shots : 0, hits = fresh ? lm.hits : 0;
+            SetStat(3, shots > 0 ? Mathf.Min(100, Mathf.RoundToInt(100f * hits / shots)) + "%" : "–", "ACCURACY");
+            SetStat(4, fresh ? lm.bestStreak.ToString() : "–", milsim ? "BEST RUN" : "BEST STREAK");
+            SetStat(5, fresh ? lm.hitsTaken.ToString() : "–", "TIMES HIT");
+
             // match awards
             var awards = mnet.Awards;
             awardsCaption.SetActive(awards.Count > 0);
@@ -1043,6 +1052,7 @@ namespace AirsoftFPS
             fpsText = Label(tl.transform, "", F.MonoBold, 12, Ready);
             fpsText.LE(-1, 16);
             Minimap.Create(tl.transform);   // under the code chip, clear of kill feed / health / ammo
+            BigMap.Create(root);            // full-screen map on M (on top of the HUD, hidden with it)
             // co-op: wave and enemies left as plain text right under the minimap (no panel or outline)
             var coop = VCol(tl.transform, "Coop", -2, TextAnchor.UpperCenter, false);
             coop.LE(168, -1);
@@ -1677,18 +1687,24 @@ namespace AirsoftFPS
             var right = VCol(stage, "You", 14);
             right.GetComponent<RectTransform>().TL(876, 266, 340, 422);
             Caption(right.transform, "YOUR MATCH", 12, Muted, 0.16f).LE(-1, 16);
-            var stats = HRow(right.transform, "Stats", 1, TextAnchor.MiddleLeft, true, true);
-            stats.padding = new RectOffset(1, 1, 1, 1);
-            stats.gameObject.AddComponent<Image>().color = Line;
-            stats.LE(-1, 80);
-            for (int i = 0; i < 3; i++)
+            // two rows of three: kills / deaths / K-D (or place), then accuracy / best streak / times hit
+            var grid = VCol(right.transform, "Stats", 1, TextAnchor.UpperLeft, true);
+            grid.padding = new RectOffset(1, 1, 1, 1);
+            grid.gameObject.AddComponent<Image>().color = Line;
+            grid.LE(-1, 119);
+            for (int r = 0; r < 2; r++)
             {
-                var cell = VCol(stats.transform, "Stat", 4, TextAnchor.MiddleLeft);
-                cell.padding = new RectOffset(14, 14, 14, 14);
-                cell.gameObject.AddComponent<Image>().color = Surface;
-                var v = Label(cell.transform, "0", F.CondBlack, 34, Fg); v.LE(-1, 34);
-                var k = Label(cell.transform, "", F.BodyBold, 11, Muted, TextAlignmentOptions.MidlineLeft, 0.14f); k.LE(-1, 14);
-                resStats.Add((v, k));
+                var stats = HRow(grid.transform, "Row" + r, 1, TextAnchor.MiddleLeft, true, true);
+                stats.LE(-1, 58);
+                for (int i = 0; i < 3; i++)
+                {
+                    var cell = VCol(stats.transform, "Stat", 2, TextAnchor.MiddleLeft);
+                    cell.padding = new RectOffset(14, 10, 8, 8);
+                    cell.gameObject.AddComponent<Image>().color = Surface;
+                    var v = Label(cell.transform, "0", F.CondBlack, r == 0 ? 30 : 24, r == 0 ? Fg : TextSoft); v.LE(-1, r == 0 ? 28 : 24);
+                    var k = Label(cell.transform, "", F.BodyBold, 10, Muted, TextAlignmentOptions.MidlineLeft, 0.14f); k.LE(-1, 12);
+                    resStats.Add((v, k));
+                }
             }
             ProfileUI.AddToResults(right.transform);   // XP gained + level progress
             Spacer(right.transform);

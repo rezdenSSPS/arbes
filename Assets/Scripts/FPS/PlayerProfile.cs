@@ -34,6 +34,8 @@ namespace AirsoftFPS
         public float time;   // Time.unscaledTime when committed
         public int xpBefore, xpAfter;
         public int kills, hits, enemyKills;
+        public int shots;                 // trigger pulls (hits / shots = accuracy; a shotgun pull can hit more than once)
+        public int bestStreak, hitsTaken;
         public int revives;   // Medic mode
         public int objPoints; // objective points scored (caps, plants/defuses, extracts, revives)
         public bool won, completed;
@@ -255,6 +257,8 @@ namespace AirsoftFPS
         public static void Commit(MatchXp m, int deaths, int hitsTaken, int bestStreak, List<string> weaponKills)
         {
             var d = Data;
+            m.bestStreak = bestStreak;
+            m.hitsTaken = hitsTaken;
             m.xpBefore = d.totalXp;
             int xp = 0;
             if (m.completed) { xp += XP_MATCH; m.lines.Add(("Match", XP_MATCH)); }
@@ -443,7 +447,7 @@ namespace AirsoftFPS
                 {
                     weapon = player.GetComponent<WeaponController>();
                     health = player.GetComponent<Health>();
-                    if (weapon != null) weapon.OnHitMarker += OnHit;
+                    if (weapon != null) { weapon.OnHitMarker += OnHit; weapon.OnShot += OnShot; }
                 }
                 lastHp = -1;
             }
@@ -477,9 +481,11 @@ namespace AirsoftFPS
 
         void Unhook()
         {
-            if (weapon != null) weapon.OnHitMarker -= OnHit;
+            if (weapon != null) { weapon.OnHitMarker -= OnHit; weapon.OnShot -= OnShot; }
             weapon = null; health = null; player = null;
         }
+
+        void OnShot() { if (active) match.shots++; }
 
         void OnHit(Vector3 point)
         {

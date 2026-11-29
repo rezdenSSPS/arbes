@@ -468,6 +468,19 @@ namespace AirsoftFPS
             return State == BombState.Planted;
         }
 
+        // Bomb sites; the bomb itself once planted, and for the attackers while it is carried or dropped.
+        public override void MapMarkers(List<MapMarker> into)
+        {
+            for (int i = 0; i < sites.Count; i++)
+                into.Add(new MapMarker { pos = sites[i], letter = SiteName(i), color = Accent, pulse = State == BombState.Planted && PlantedSite == i });
+            var mn = MatchNet.Instance;
+            bool attack = mn != null && mn.TeamOf(LocalId) == AttackTeam;
+            Vector3 at = BombPos;
+            if (State == BombState.Carried) { if (Carrier == LocalId) return; var tr = FindPlayer(Carrier); if (tr != null) at = tr.position; }
+            bool show = State == BombState.Planted || (attack && (State == BombState.Carried || State == BombState.Dropped));
+            if (show) into.Add(new MapMarker { pos = at, letter = "!", color = Danger, pulse = State != BombState.Carried });
+        }
+
         protected override void UpdateModeHud(Camera cam, RectTransform markers, int myTeam, bool attack)
         {
             ulong me = LocalId;

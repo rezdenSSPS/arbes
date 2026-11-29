@@ -11,7 +11,7 @@ namespace AirsoftFPS.Editor
     // Play-mode check of the main-menu video background (MenuShowcase with Resources/MenuClips):
     // the clips load, one plays into its render texture (picture not black, frames advancing), and after
     // a clip the next one fades in (the slide index moves on, the new clip plays). Saves the frames it saw
-    // to Temp/MenuVideoCheck_<n>.png.
+    // to Logs/MenuVideoCheck_<n>.png.
     //
     // Batch (graphics on, no -quit: it exits itself):
     //   Unity -batchmode -projectPath <p> -executeMethod AirsoftFPS.Editor.MenuVideoCheck.RunBatch -logFile <log>
@@ -102,7 +102,7 @@ namespace AirsoftFPS.Editor
                         firstFrame = vp != null ? vp.frame : -1;
                         firstClip = vp != null ? vp.clip : null;
                         slides = Field<int>("index");
-                        float lum = Snapshot(vp.targetTexture, "Temp/MenuVideoCheck_0.png");
+                        float lum = Snapshot(vp.targetTexture, "Logs/MenuVideoCheck_0.png");
                         Check(lum > 0.08f, "picture is not black (mean " + lum.ToString("0.00") + ")");
                         Next(); break;
                     }
@@ -126,7 +126,7 @@ namespace AirsoftFPS.Editor
                     {
                         if (InStage < 0.7) return;
                         var vp = Field<VideoPlayer>("backVp");
-                        float lum = Snapshot(vp.targetTexture, "Temp/MenuVideoCheck_1.png");
+                        float lum = Snapshot(vp.targetTexture, "Logs/MenuVideoCheck_1.png");
                         Check(lum > 0.08f, "second clip picture is not black (mean " + lum.ToString("0.00") + ")");
                         var front = Field<UnityEngine.UI.RawImage>("front");
                         Check(front.color.a < 0.01f, "the idle front layer is hidden");
