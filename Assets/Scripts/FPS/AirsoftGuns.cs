@@ -15,7 +15,8 @@ namespace AirsoftFPS
         }
 
         // weapon: the weapon's name (WeaponData.weaponName), for weapons that share a model but not a finish.
-        public static Gun Build(string model, float length, Transform parent, string weapon = null)
+        // skin: a WeaponSkins finish over the factory one (0 = factory).
+        public static Gun Build(string model, float length, Transform parent, string weapon = null, int skin = 0)
         {
             if (string.IsNullOrEmpty(model)) return null;
             var prefab = Resources.Load<GameObject>("AirsoftGuns/" + model);
@@ -108,7 +109,7 @@ namespace AirsoftFPS
             var g = new Gun { root = root, muzzleLocal = toFwd * ((muzzle - grip) * k) + Vector3.forward * 0.02f };
 
             AirsoftLook.FixMaterials(inst);
-            Paint(inst, model, weapon);
+            Paint(inst, model, weapon, skin);
             foreach (var c in inst.GetComponentsInChildren<Collider>(true)) Object.Destroy(c);
             foreach (var a in inst.GetComponentsInChildren<Animation>(true)) a.enabled = false;
             foreach (var a in inst.GetComponentsInChildren<Animator>(true)) a.enabled = false;
@@ -185,7 +186,7 @@ namespace AirsoftFPS
             return false;
         }
 
-        static void Paint(GameObject inst, string model, string weapon)
+        static void Paint(GameObject inst, string model, string weapon, int skin)
         {
             foreach (var r in inst.GetComponentsInChildren<Renderer>(true))
             {
@@ -196,6 +197,12 @@ namespace AirsoftFPS
                     if (m == null) continue;
                     string n = m.name;
                     if (!ByModel(model, r.name, n, weapon, out var f) && !ByPart.TryGetValue(n, out f)) continue;
+                    if (skin > 0 && !n.StartsWith("Bullet"))   // brass rounds keep their colour
+                    {
+                        var s = WeaponSkins.All[Mathf.Clamp(skin, 0, WeaponSkins.All.Length - 1)];
+                        if (f.metal >= 0.3f) { if (s.metal != null) f = new Finish(s.metal, s.metalSmooth, s.metalMetallic); }
+                        else if (s.body != null) f = new Finish(s.body, f.smooth, 0f);
+                    }
                     if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", f.c);
                     if (m.HasProperty("_Color")) m.SetColor("_Color", f.c);
                     if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", f.smooth);

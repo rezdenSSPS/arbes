@@ -20,9 +20,9 @@ namespace AirsoftFPS
         public const ulong BOT_ID_BASE = 1UL << 62;
         public static bool IsBotId(ulong id) => id >= BOT_ID_BASE && id != ulong.MaxValue;
 
-        public enum BotDifficulty { Easy = 0, Normal = 1, Hard = 2 }
+        public enum BotDifficulty { Easy = 0, Normal = 1, Hard = 2, Expert = 3 }
         public const int BOT_MAX = 7;   // most bots the host can ask for (the roster holds 8 with the host)
-        public static readonly string[] BOT_DIFFICULTY_NAMES = { "Easy", "Normal", "Hard" };
+        public static readonly string[] BOT_DIFFICULTY_NAMES = { "Easy", "Normal", "Hard", "Expert" };
         const int BOT_MAX_ROSTER = 8;
         const string BOT_COUNT_PREF = "Airsoft.Bots";          // exact bot count 0..7
         const string BOT_FILL_PREF_OLD = "Airsoft.BotFill";     // old "up to 4 / 8 players" choice, migrated once

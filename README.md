@@ -60,7 +60,7 @@ už používá jiná spuštěná hra na stejném počítači, hostování skonč
 
 ### Lobby
 - Hostitel vybírá režim (karty, nebo klávesa **M**; seznam režimů se posouvá kolečkem myši), časový limit
-  (Off / 5 / 10 / 15 min), počet botů (posuvník **BOTS** 0–7, 0 = bez botů) a obtížnost botů. Boti se vejdou jen do
+  (Off / 5 / 10 / 15 min), počet botů (posuvník **BOTS** 0–7, 0 = bez botů) a obtížnost botů (Easy / Normal / Hard / **Expert** – Expert reaguje skoro hned a skoro nemine). Boti se vejdou jen do
   volných míst (lobby má 8 míst), takže když se připojí další hráči, boti uvolní místo a po odchodu hráče se vrátí.
 - Každý hráč si nastaví jméno (callsign), postavu (**CUSTOMIZE**), hlasuje o mapě a dá **READY UP** (klávesa **R**).
   Hlasovat jde i pro **RANDOM MAP**: mapa se vylosuje při startu z map, které zvolený režim umí, a pokud to jde,
@@ -78,7 +78,11 @@ už používá jiná spuštěná hra na stejném počítači, hostování skonč
 - Okna Armory, Profil a Účet se zavírají tlačítkem CLOSE nebo klávesou Esc.
 - **Armory** (tlačítko ARMORY v hlavním menu): všech 10 replik na kartách – model se otáčí ve 3D, pod ním název, krátký popis
   (co to je a k čemu), poškození / kadence / zásobník a cena. Startovní zbraně mají STARTER, koupené OWNED, zamčené
-  podle ranku jsou vybledlé a ukazují potřebný rank. Pod nimi výběr váhy kuliček.
+  podle ranku jsou vybledlé a ukazují potřebný rank. Koupená zbraň má pod modelem řadu **povrchových úprav**
+  (Factory, Desert od úrovně 3, Woodland 5, Urban 7, Arctic 10, Crimson 13, Midnight 16, Gold 20): kliknutím na odemčenou
+  se replika přebarví (pažba, předpažbí a plasty, u některých i kov), zamčená ukáže potřebnou úroveň. Volba se ukládá
+  pro každou zbraň do profilu a platí pro tvou zbraň z pohledu první osoby; ostatní hráči vidí tovární povrch.
+  Pod kartami výběr váhy kuliček.
 - **Pravidla zápasu** (tlačítko **RULES** dole vedle chatu, odznak CUSTOM = něco se liší od normální hry): host nastaví
   zdraví (50–200 HP, i boti), rychlost pohybu (75–150 %), skok (normální / vysoký / „měsíc“ s nízkou gravitací),
   čas respawnu (1 / 3 / 6 / 10 s), životy (∞ / 1 / 3 / 5 – kdo je vyčerpá, už se nevrátí; vyhrává poslední hráč / tým,

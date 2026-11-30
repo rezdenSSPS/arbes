@@ -10,7 +10,8 @@ namespace AirsoftFPS
     // the same way as ProfileUI — a button on the menu opens a full-screen panel. Every replica has a
     // card: the model turning in 3D (ShopShowcase), its name, what it is, damage / rate / magazine and
     // the price (or STARTER / OWNED / the rank it needs). Buying updates PlayerProfile.owned;
-    // weapon-ownership gating in WeaponController then makes them usable.
+    // weapon-ownership gating in WeaponController then makes them usable. An owned weapon's card also
+    // has a row of finishes (WeaponSkins): click one you have unlocked to paint the replica.
     public static class ShopUI
     {
         public static void AddToMenu(RectTransform screen, RectTransform stage)
@@ -24,6 +25,10 @@ namespace AirsoftFPS
         {
             public string id; public int cost, rank; public bool starter;
             public TextMeshProUGUI price, status; public KitButton buy; public RawImage view;
+            public int index; public GameObject finishRow; public TextMeshProUGUI finishName;
+            public readonly List<(Image swatch, Image ring)> finishes = new List<(Image, Image)>();
+            public int hover = -1;   // a locked finish clicked: its level shows for a moment
+            public float hoverUntil;
         }
 
         const float PANEL_W = 1180f, PANEL_H = 672f;
@@ -97,7 +102,7 @@ namespace AirsoftFPS
 
         static Row BuildCard(RectTransform grid, WeaponData w, int index, ShopPanel panel)
         {
-            var row = new Row { id = w.weaponName, starter = ShopCatalog.IsStarter(w.weaponName), rank = 1 };
+            var row = new Row { id = w.weaponName, starter = ShopCatalog.IsStarter(w.weaponName), rank = 1, index = index };
             string label = w.weaponName;
             if (ShopCatalog.TryGet(w.weaponName, out var item)) { row.cost = item.cost; row.rank = item.rank; label = item.label; }
 
@@ -111,6 +116,37 @@ namespace AirsoftFPS
             row.view.texture = null;   // set on open (the showcase is built on the first open)
             row.view.uvRect = ShopShowcase.CellUV(index);
             row.view.raycastTarget = false;
+
+            // finishes: small swatches along the bottom of the picture (owned weapons only)
+            var fr = HRow(ct, "Finishes", 4, TextAnchor.MiddleLeft);
+            fr.GetComponent<RectTransform>().TL(10, 94, CARD_W - 20, 16);
+            row.finishRow = fr.gameObject;
+            for (int k = 0; k < WeaponSkins.All.Length; k++)
+            {
+                int fk = k;
+                var cell = Rect(fr.transform, "Finish" + k).LE(14, 14);
+                var ring = Box(cell, "Ring", Fg, true);
+                ring.sprite = DiscSprite;
+                ring.rectTransform.Fill(-2, -2, -2, -2);
+                var sw = Box(cell, "Swatch", WeaponSkins.Swatch(k), true);
+                sw.sprite = DiscSprite;
+                sw.rectTransform.Fill();
+                if (k == 0) Box(sw.transform, "Steel", Hex("#6B7075")).rectTransform.Fill(7, 0, 0, 0);   // factory: half steel
+                var rr = row;
+                sw.gameObject.AddComponent<UIClick>().onClick = () =>
+                {
+                    if (WeaponSkins.Unlocked(fk))
+                    {
+                        WeaponSkins.Choose(rr.id, fk);
+                        ShopShowcase.Repaint(rr.index);
+                    }
+                    else { rr.hover = fk; rr.hoverUntil = Time.unscaledTime + 2f; }
+                    panel.Refresh();
+                };
+                row.finishes.Add((sw, ring));
+            }
+            row.finishName = Label(fr.transform, "", F.BodyBold, 10, Fg, TextAlignmentOptions.MidlineLeft, 0.1f);
+            row.finishName.LE(70, 16);
 
             Label(ct, label.ToUpperInvariant(), F.CondBold, 19, Fg).rectTransform.TL(12, 116, CARD_W - 24, 24);
             var desc = Label(ct, ShopCatalog.Describe(w.weaponName), F.Body, 11.5f, Muted, TextAlignmentOptions.TopLeft).Wrap(-8f);
@@ -149,6 +185,8 @@ namespace AirsoftFPS
             void Update()
             {
                 ShopShowcase.Spin(Time.unscaledDeltaTime);
+                foreach (var r in rows)   // a locked finish's "LEVEL n" fades back to the finish name
+                    if (r.hover >= 0 && Time.unscaledTime >= r.hoverUntil) { r.hover = -1; Refresh(); break; }
                 var kb = UnityEngine.InputSystem.Keyboard.current;
                 if (kb != null && kb.escapeKey.wasPressedThisFrame) Close();
             }
@@ -176,6 +214,20 @@ namespace AirsoftFPS
                         if (img != null) img.color = affordable ? Accent : Scrim(0.5f);
                     }
                     row.view.texture = ShopShowcase.Texture;
+
+                    row.finishRow.SetActive(owned);
+                    int chosen = WeaponSkins.Chosen(row.id);
+                    for (int k = 0; k < row.finishes.Count; k++)
+                    {
+                        bool open = WeaponSkins.Unlocked(k);
+                        row.finishes[k].swatch.color = open ? WeaponSkins.Swatch(k) : A(WeaponSkins.Swatch(k), 0.45f);
+                        row.finishes[k].ring.enabled = k == chosen;
+                        row.finishes[k].ring.color = Accent;
+                    }
+                    bool showLocked = row.hover >= 0 && Time.unscaledTime < row.hoverUntil;
+                    row.finishName.text = showLocked ? "LEVEL " + WeaponSkins.All[row.hover].level
+                                                     : WeaponSkins.All[chosen].name.ToUpperInvariant();
+                    row.finishName.color = showLocked ? DangerSoft : TextSoft;
                     row.view.color = rankOk || owned ? Color.white : new Color(1f, 1f, 1f, 0.45f);   // locked: faded
                 }
 

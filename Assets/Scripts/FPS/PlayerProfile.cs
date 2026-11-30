@@ -22,6 +22,7 @@ namespace AirsoftFPS
         public string loadoutPrimary = "";
         public string loadoutSecondary = "";
         public int bbWeightIndex = 1;   // index into BBBallistics.Weights (default 0.25 g)
+        public List<WeaponFinish> finishes = new List<WeaponFinish>();   // weapon finish per weapon (WeaponSkins)
     }
 
     [Serializable]
@@ -293,7 +294,7 @@ namespace AirsoftFPS
             foreach (var w in weaponKills) AddWeaponKill(w);
             d.totalXp += xp;
             m.xpAfter = d.totalXp;
-            for (int l = m.LevelBefore + 1; l <= m.LevelAfter; l++) m.unlocked.AddRange(AirsoftLook.UnlocksAt(l));
+            for (int l = m.LevelBefore + 1; l <= m.LevelAfter; l++) { m.unlocked.AddRange(AirsoftLook.UnlocksAt(l)); m.unlocked.AddRange(WeaponSkins.UnlocksAt(l)); }
             m.serial = (LastMatch?.serial ?? 0) + 1;
             m.time = Time.unscaledTime;
             LastMatch = m;

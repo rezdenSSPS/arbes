@@ -41,6 +41,20 @@ namespace AirsoftFPS
                 foreach (var c in Camera.allCameras) if (c != cam) c.cullingMask &= ~(1 << Layer);
         }
 
+        // Rebuild weapon i after its finish changed (keeps its turn).
+        public static void Repaint(int i)
+        {
+            if (stage == null || i < 0 || i >= spinners.Count || spinners[i] == null) return;
+            var holder = spinners[i];
+            var rot = holder.rotation;
+            for (int k = holder.childCount - 1; k >= 0; k--) Object.DestroyImmediate(holder.GetChild(k).gameObject);
+            holder.rotation = Quaternion.identity;
+            holder.localScale = Vector3.one;
+            PlaceGun(holder, WeaponData.GetAllWeapons()[i]);
+            holder.rotation = rot;
+            AirsoftLook.SetLayer(holder.gameObject, Layer);
+        }
+
         public static void Spin(float dt)
         {
             foreach (var s in spinners) if (s != null) s.Rotate(0f, SpinDegPerSec * dt, 0f, Space.World);
@@ -104,7 +118,7 @@ namespace AirsoftFPS
         static void PlaceGun(Transform holder, WeaponData w)
         {
             AirsoftGuns.Gun g = null;
-            try { g = AirsoftGuns.Build(w.model, 1f, holder, w.weaponName); }
+            try { g = AirsoftGuns.Build(w.model, 1f, holder, w.weaponName, WeaponSkins.Chosen(w.weaponName)); }
             catch (System.Exception e) { Debug.LogWarning("[Airsoft] showcase " + w.weaponName + ": " + e.Message); }
             if (g == null || g.root == null) return;
 

@@ -35,6 +35,9 @@ namespace AirsoftFPS
                 case MatchNet.BotDifficulty.Easy:
                     return new Skill { reaction = 0.9f, spread = 5.5f, accuracy = 0.35f, settle = 1.4f, lead = 0f,
                                        fireMult = 0.6f, sight = 45f, fov = 110f, strafe = false };
+                case MatchNet.BotDifficulty.Expert:   // near-instant, near-perfect: for players who find Hard easy
+                    return new Skill { reaction = 0.13f, spread = 0.55f, accuracy = 0.95f, settle = 0.2f, lead = 1f,
+                                       fireMult = 1.1f, sight = 95f, fov = 180f, strafe = true };
                 case MatchNet.BotDifficulty.Hard:
                     return new Skill { reaction = 0.22f, spread = 1.1f, accuracy = 0.85f, settle = 0.35f, lead = 0.9f,
                                        fireMult = 1f, sight = 80f, fov = 160f, strafe = true };
@@ -99,7 +102,8 @@ namespace AirsoftFPS
         public void Setup(ulong botId, MatchNet.BotDifficulty difficulty)
         {
             BotId = botId;
-            bbWeight = difficulty == MatchNet.BotDifficulty.Hard ? Random.Range(2, 4)
+            bbWeight = difficulty == MatchNet.BotDifficulty.Expert ? 3
+                     : difficulty == MatchNet.BotDifficulty.Hard ? Random.Range(2, 4)
                      : difficulty == MatchNet.BotDifficulty.Easy ? 0 : Random.Range(0, 3);
             Difficulty = difficulty;
             skill = For(difficulty);

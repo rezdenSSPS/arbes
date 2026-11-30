@@ -230,7 +230,7 @@ namespace AirsoftFPS
                 var slot = weaponHolder.GetChild(i);
                 if (muzzleFlashObj != null && slot == muzzleFlashObj.transform) continue;
                 AirsoftGuns.Gun g = null;
-                try { g = AirsoftGuns.Build(weapons[i].model, weapons[i].modelLength, slot, weapons[i].weaponName); }
+                try { g = AirsoftGuns.Build(weapons[i].model, weapons[i].modelLength, slot, weapons[i].weaponName, WeaponSkins.Chosen(weapons[i].weaponName)); }
                 catch (System.Exception e) { Debug.LogWarning("[Airsoft] gun model " + weapons[i].model + ": " + e.Message); }
                 if (g == null) continue;
 
