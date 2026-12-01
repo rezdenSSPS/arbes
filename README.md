@@ -157,6 +157,13 @@ vyhrává lepší skóre (Juggernaut a One in the Chamber: nejvíc killů, v One
 při přesné shodě je remíza. V týmových režimech je vypnutý friendly fire. Po spawnu mají hráči 3 s ochranu, která
 skončí prvním výstřelem.
 
+**Trénink** (tlačítko **TRAINING** v hlavním menu): soukromá hra jen na tvém počítači (nikdo se nepřipojí) rovnou
+v Town – Free-for-All jen pro tebe, bez botů a bez časového limitu, vždy ve dne. Stojíš na západním konci hlavní ulice
+a podél ní je 6 sklopných terčů na 8–48 m s cedulkou vzdálenosti; zásah terč sklopí a za ~2 s se zase zvedne. Panel
+vlevo tě provede ovládáním krok po kroku (pohyb, sprint, skok a přikrčení, střelba, míření, přebití, kouřový granát,
+velká mapa) a každý splněný krok sám odškrtne; pak můžeš střílet dál. Odchod přes pauzu (Esc). Nastavení lobby, která
+trénink dočasně změní (režim, boti, mapa, noc), se pak vrátí; nic se neukládá a trénink nedává XP.
+
 **Velká mapa** (M): celá aréna shora (stejný snímek jako minimapa), vždy severem nahoru; tvoje šipka, spoluhráči
 (jako na minimapě – ve FFA nikdo) a cíle režimu: body v Domination v barvě vlastníka, vlajky v CTF (i u nosiče),
 místa A/B a bomba v Bomb (útočníci ji vidí vždy, obránci až položenou). Hra mezitím běží, můžeš se hýbat; pauza

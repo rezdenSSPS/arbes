@@ -605,6 +605,7 @@ namespace AirsoftFPS
             ProfileUI.AddToMenu(screen, stage);   // level chip (top right) + profile/stats panel
             ShopUI.AddToMenu(screen, stage);      // ARMORY button + shop panel (spend Credits on weapons)
             AccountUI.AddToMenu(screen, stage);   // ACCOUNT button + sign-in panel (local username/password)
+            AddTrainingButton(stage);             // TRAINING: firing range + controls walkthrough (NetworkUI.Training.cs)
             SetLanTab(LastWasLan);
             return screen.gameObject;
         }
