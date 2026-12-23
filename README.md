@@ -187,6 +187,8 @@ Statistiky jsou v `Assets/Scripts/FPS/WeaponData.cs`.
 V pohledu z první osoby drží zbraň obě ruce v rukavicích (`ViewmodelHands`): pravá ruka je pořád na rukojeti,
 levá u pistolí a revolveru podpírá zespodu (držení obouruč), u samopalů a pušek drží předpažbí. Při přebití a
 prohlídce se ruce plynule přesunou do animace a po ní zpátky na zbraň.
+Ruce se skládají v kódu z hladkých tvarů: dlaň, prsty jako jedna síť ohýbaná třemi klouby, taktická rukavice
+s chráničem kloubů a rukáv. Snímky všech držení udělá *Tools → Airsoft → Play Check: Hands View* (`Logs/Hands_*.png`).
 
 **Váha kuliček** (Armory): 0,20 g a 0,25 g (výchozí) jsou zdarma, 0,28 g a 0,32 g se kupují. Těžší kulička vyletí
 pomaleji, ale méně ji brzdí vzduch a méně ji unáší vítr, takže na dálku drží dráhu líp.
