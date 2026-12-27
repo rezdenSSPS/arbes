@@ -30,12 +30,17 @@ namespace AirsoftFPS
 
         void BuildMapVote(RectTransform col)
         {
-            // up to two cards side by side; more maps wrap into rows of two with shorter preview strips
-            const float W = 280f, HeadH = 16f, NoteH = 14f, Gap = 8f;
+            // up to two cards side by side; more maps wrap into rows of two with shorter preview strips. Three
+            // rows (5-6 maps) are "tight": one line under the strip (name + LOCK) and the votes on the strip,
+            // so the block stays as tall as with two rows and the character above keeps its room.
+            const float W = 280f, HeadH = 16f, NoteH = 14f;
             int n = Mathf.Max(1, MapCatalog.Count);
             int cols = Mathf.Min(n, 2), rows = (n + cols - 1) / cols;
-            float ThumbH = rows > 1 ? 40f : 64f;
-            float CardH = ThumbH + 48f;
+            bool tight = rows > 2;
+            float Gap = tight ? 6f : 8f;
+            float ThumbH = tight ? 34f : rows > 1 ? 40f : 64f;
+            float CardH = ThumbH + (tight ? 26f : 48f);
+            float badge = tight ? 2f : 4f;
             const float RandH = 32f;   // RANDOM MAP: a slim row under the map cards
             float gridH = rows * CardH + (rows - 1) * Gap;
             var block = Rect(col, "MapVote");
@@ -83,16 +88,16 @@ namespace AirsoftFPS
                 }
                 var next = Badge(thumb.transform, "NEXT", Accent, Ground, Color.clear, 9);
                 next.anchorMin = next.anchorMax = next.pivot = new Vector2(0f, 1f);
-                next.anchoredPosition = new Vector2(4, -4);
+                next.anchoredPosition = new Vector2(badge, -badge);
                 c.next = next.gameObject;
                 // the locked card is always the one played: this badge stands in for NEXT there
                 var locked = Badge(thumb.transform, "LOCKED BY HOST", Accent, Ground, Color.clear, 9);
                 locked.anchorMin = locked.anchorMax = locked.pivot = new Vector2(0f, 1f);
-                locked.anchoredPosition = new Vector2(4, -4);
+                locked.anchoredPosition = new Vector2(badge, -badge);
                 c.locked = locked.gameObject;
                 var yours = Badge(thumb.transform, "YOUR VOTE", Scrim(0.85f), Fg, Fg, 9);
                 yours.anchorMin = yours.anchorMax = yours.pivot = new Vector2(0f, 0f);
-                yours.anchoredPosition = new Vector2(4, 4);
+                yours.anchoredPosition = new Vector2(badge, badge);
                 c.yours = yours.gameObject;
 
                 // host only: lock this map regardless of the votes (click again to unlock)
@@ -101,13 +106,24 @@ namespace AirsoftFPS
                     var mn = MatchNet.Instance;
                     if (isHost && mn != null) mn.HostLockMap(mn.HostMapLock == map ? -1 : map);
                 });
-                c.lockBtn.GetComponent<RectTransform>().At(1f, 0f, -6, 6, 52, 22);
+                var lockRt = c.lockBtn.GetComponent<RectTransform>();
+                if (tight) lockRt.At(1f, 0f, -4, 4, 46, 17); else lockRt.At(1f, 0f, -6, 6, 52, 22);
 
                 // name, votes, share of the votes
-                Label(c.btn.transform, MapCatalog.NameOf(map).ToUpperInvariant(), F.CondBold, 17, Fg, TextAlignmentOptions.MidlineLeft, 0.02f)
-                    .rectTransform.TL(8, ThumbH + 4, w - 16, 20);
-                c.votes = Label(c.btn.transform, "", F.BodySemi, 12, Muted);
-                c.votes.rectTransform.TL(8, ThumbH + 24, w - 66, 18);
+                Label(c.btn.transform, MapCatalog.NameOf(map).ToUpperInvariant(), F.CondBold, tight ? 15 : 17, Fg, TextAlignmentOptions.MidlineLeft, 0.02f)
+                    .rectTransform.TL(8, ThumbH + (tight ? 3 : 4), tight ? w - 58 : w - 16, 20);
+                if (tight)
+                {
+                    var chip = Box(thumb.transform, "Votes", Scrim(0.75f));
+                    chip.rectTransform.At(1f, 0f, -4, badge + 2f, 44, 14);
+                    c.votes = Label(chip.transform, "", F.BodySemi, 10, Muted, TextAlignmentOptions.Center);
+                    c.votes.rectTransform.Fill();
+                }
+                else
+                {
+                    c.votes = Label(c.btn.transform, "", F.BodySemi, 12, Muted);
+                    c.votes.rectTransform.TL(8, ThumbH + 24, w - 66, 18);
+                }
                 c.share = Bar(c.btn.transform, "Share", Line, Accent);
                 ((RectTransform)c.share.transform.parent).At(0f, 0f, 1, 1, w - 2, 3);
 

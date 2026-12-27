@@ -20,5 +20,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/AirsoftForest.unity
     guid: 9a49d560044af4c8f9d4140dc9f834b0
+  - enabled: 1
+    path: Assets/Scenes/AirsoftHarbor.unity
+    guid: 6d890eac688524ee1a372c8c5c3e5bc7
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

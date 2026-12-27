@@ -1,11 +1,12 @@
-# Shared helpers for the map scripts (build_outpost.py, build_forest.py).
+# Shared helpers for the map scripts (build_outpost.py, build_forest.py, build_harbor.py).
 #
-# Conventions (both scripts):
+# Conventions (all scripts):
 #   - metres; Blender X = east, Blender Y = north, Blender Z = up. The FBX export below turns that into
 #     Unity X = east, Unity Z = north, Unity Y = up (the Unity builders check it with the Probe_* empties).
 #   - object names tell the Unity builder what to do with them:
 #       "VIS_..."   visual only, no collider
 #       "MMH_..."   visual only and hidden on the minimap / map preview (roofs, tree canopies)
+#       "COL_..."   collider only, never drawn (the solid part of a "MMH_" roof, unseen safety walls)
 #       anything else gets a MeshCollider
 #   - material names drive the footstep / BB impact sounds (Surfaces.cs): "Wood", "Crate", "Sand",
 #     "Bag", "Dirt", "Ground", "Grass", "Metal", "Trunk", "Leaves", ... (no match = concrete)
@@ -165,7 +166,8 @@ def add_probes():
 
 
 def gameplay_points(points, height):
-    """Empties "GP_..." the Unity builder turns into spawns and mode points (it drops them onto the ground).
+    """Empties "GP_..." the Unity builder turns into spawns and mode points (it drops them onto the ground;
+    "GP_Light_n" stays where it is and becomes a warm indoor light).
     points: {name: (x, y)}, height(x, y): ground height there."""
     c = collection("Gameplay")
     for name, (x, y) in points.items():
@@ -212,6 +214,9 @@ def render_views(out_dir, half_x, half_y, prefix, eye_views=()):
     sc.camera = cam
 
     hidden = [o for o in bpy.data.objects if o.name.startswith("MMH_")]
+    for o in bpy.data.objects:
+        if o.name.startswith("COL_"):
+            o.hide_render = True
 
     # top-down
     for o in hidden:

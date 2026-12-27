@@ -4,7 +4,7 @@
 # Usage: tools/menu_shots.sh   (the project must not be open in the Unity editor)
 U=${UNITY:-/Applications/Unity/Hub/Editor/6000.6.8f1/Unity.app/Contents/MacOS/Unity}
 cd "$(dirname "$0")/.."
-# map  mode  weapon  delay      (modes: 1 FFA, 2 TDM, 5 CTF, 6 DOM, 8 Bomb, 9 VIP; maps: 0 Town, 1 Warehouse, 2 Outpost, 3 Forest)
+# map  mode  weapon  delay      (modes: 1 FFA, 2 TDM, 5 CTF, 6 DOM, 8 Bomb, 9 VIP; maps: 0 Town, 1 Warehouse, 2 Outpost, 3 Forest, 4 Harbor)
 combos=(
   "0 2 5 0"
   "1 1 3 0"
@@ -14,6 +14,8 @@ combos=(
   "3 2 9 0"
   "2 9 0 8"
   "1 6 4 0"
+  "4 2 6 0"
+  "4 5 3 0"
 )
 for c in $combos; do
   set -- ${=c}
