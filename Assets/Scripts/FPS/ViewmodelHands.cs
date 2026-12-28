@@ -35,7 +35,7 @@ namespace AirsoftFPS
             public Vector3 charge;                    // slide / charging handle / bolt (rack after a reload)
             public bool hasCharge;
             public Vector3 tiltPos, tiltRot;          // holder offset while reloading (camera space / euler)
-            public Vector3 grip;                      // middle of the pistol grip / wrist (right hand)
+            public Vector3 grip;                      // middle of the pistol grip / the stock's wrist behind the trigger (right hand)
             public float rake = 18f;                  // grip angle from vertical (degrees, bottom backwards)
             public bool twoHand;                      // handguns: the left hand wraps the right one
             public Vector3? fore;                     // where the left hand rests on long guns (default: support)
@@ -73,7 +73,7 @@ namespace AirsoftFPS
                     return new Spec { kind = Kind.Shells, refLen = 0.85f,
                         magCenter = new Vector3(0f, -0.03f, 0.40f), magSize = new Vector3(0.019f, 0.019f, 0.06f),
                         support = new Vector3(0f, -0.005f, 0.64f), charge = new Vector3(0f, -0.005f, 0.64f), hasCharge = true,
-                        grip = new Vector3(0f, -0.035f, -0.02f), rake = 25f, twoHand = false,
+                        grip = new Vector3(0f, -0.022f, 0.19f), rake = 25f, twoHand = false,
                         tiltPos = new Vector3(-0.16f, 0.14f, -0.28f), tiltRot = new Vector3(-6f, -12f, -42f) };
                 case "AK47":
                     return new Spec { refLen = 0.68f, takeObj = "Cube.001", magOut = new Vector3(0f, -1f, 0.35f),
@@ -85,19 +85,19 @@ namespace AirsoftFPS
                     return new Spec { kind = Kind.TopClip, refLen = 0.9f,
                         magCenter = new Vector3(0f, 0.012f, 0.36f), magSize = new Vector3(0.014f, 0.03f, 0.055f),
                         support = new Vector3(0f, -0.01f, 0.62f), charge = new Vector3(0.02f, 0.02f, 0.33f),
-                        grip = new Vector3(0f, -0.02f, -0.02f), rake = 35f, twoHand = false, fore = new Vector3(0f, -0.01f, 0.38f),
+                        grip = new Vector3(0f, -0.022f, 0.19f), rake = 28f, twoHand = false, fore = new Vector3(0f, -0.01f, 0.38f),
                         tiltPos = new Vector3(-0.15f, 0.13f, -0.3f), tiltRot = new Vector3(-4f, -10f, 26f) };
                 case "BoltRifle":
                     return new Spec { kind = Kind.TopClip, refLen = 0.95f,
                         magCenter = new Vector3(0f, 0.016f, 0.43f), magSize = new Vector3(0.014f, 0.03f, 0.055f),
                         support = new Vector3(0f, -0.02f, 0.62f), charge = new Vector3(0.022f, 0.022f, 0.38f), hasCharge = true,
-                        grip = new Vector3(0f, -0.02f, -0.02f), rake = 35f, twoHand = false, fore = new Vector3(0f, -0.02f, 0.40f),
+                        grip = new Vector3(0f, -0.028f, 0.215f), rake = 28f, twoHand = false, fore = new Vector3(0f, -0.02f, 0.40f),
                         tiltPos = new Vector3(-0.15f, 0.13f, -0.3f), tiltRot = new Vector3(-4f, -10f, 26f) };
                 case "SniperRifle":
                     return new Spec { refLen = 1.0f, takeMat = "Magazine", magOut = Vector3.down,
                         magCenter = new Vector3(0f, -0.07f, 0.225f), magSize = new Vector3(0.02f, 0.05f, 0.06f),
                         support = new Vector3(0f, -0.03f, 0.40f), charge = new Vector3(0.02f, 0.012f, 0.13f), hasCharge = true,
-                        grip = new Vector3(0f, -0.04f, -0.02f), rake = 20f, twoHand = false, fore = new Vector3(0f, -0.03f, 0.32f),
+                        grip = new Vector3(0f, -0.05f, 0.035f), rake = 20f, twoHand = false, fore = new Vector3(0f, -0.03f, 0.32f),
                         tiltPos = new Vector3(-0.16f, 0.17f, -0.26f), tiltRot = new Vector3(-6f, -10f, -28f) };
             }
             return null;
@@ -154,8 +154,11 @@ namespace AirsoftFPS
         static readonly Color StrapCol = new Color(0.17f, 0.175f, 0.16f);
         static readonly Color SleeveCol = new Color(0.46f, 0.45f, 0.35f);
 
-        static Material s_glove, s_suede, s_cuff, s_strap, s_sleeve, s_magMat, s_brass, s_shellRed, s_black;
+        static readonly Color SleeveCuffCol = new Color(0.33f, 0.33f, 0.26f);
+
+        static Material s_glove, s_suede, s_cuff, s_strap, s_sleeve, s_sleeveCuff, s_magMat, s_brass, s_shellRed, s_black;
         static Mesh s_box;
+        static readonly Dictionary<string, Mesh> s_rounded = new Dictionary<string, Mesh>();
         static readonly Dictionary<long, Mesh> s_prisms = new Dictionary<long, Mesh>();
 
         WeaponData[] weapons;
@@ -163,11 +166,11 @@ namespace AirsoftFPS
         int cur = -1;
         float inspectT = -1f;
 
-        // One gloved hand: palm, two-segment fingers and thumb, cuff and a sleeve aimed at the shoulder.
+        // One gloved hand: palm, three-joint fingers and thumb, cuff and a sleeve aimed at the shoulder.
         class HandRig
         {
-            public Transform root, sleeve, thumbA, thumbB;
-            public readonly Transform[] fingerA = new Transform[4], fingerB = new Transform[4];
+            public Transform root, sleeve, thumbA, thumbB, thumbC;
+            public readonly Transform[] fingerA = new Transform[4], fingerB = new Transform[4], fingerC = new Transform[4];
             public Vector3 shoulderCam;
         }
 
@@ -405,69 +408,139 @@ namespace AirsoftFPS
 
         // ───────── the glove ─────────
 
+        // A tactical glove on a sleeve, built from smooth shapes: the palm with a suede patch and the thumb's
+        // muscle, a hard knuckle guard with a ridge per knuckle, skinned three-joint fingers with padded backs
+        // and suede tips, a gauntlet cuff with a velcro strap, and a tapered sleeve with an elastic cuff
+        // and a fold, aimed at the shoulder.
         HandRig BuildHand(string name, bool right)
         {
             var h = new HandRig { shoulderCam = right ? SHOULDER_R_CAM : SHOULDER_CAM };
             var hand = new GameObject(name).transform;
             hand.SetParent(transform, false);
             h.root = hand;
-            var box = BoxMesh();
-            Transform Bx(Transform p, string n, Vector3 c, Vector3 s, Material m)
+            Transform RB(Transform p, string n, Vector3 c, Vector3 s, float rad, Material m, Vector3 euler = default)
             {
-                var t = Part(p, n, box, m);
+                var t = Part(p, n, RoundBoxMesh(s, rad), m);
                 t.localPosition = c;
-                t.localScale = s;
+                t.localRotation = Quaternion.Euler(euler);
                 return t;
             }
-            Bx(hand, "Palm", new Vector3(0f, 0f, 0f), new Vector3(0.084f, 0.03f, 0.094f), Glove());
-            Bx(hand, "PalmPad", new Vector3(0.004f, -0.0155f, -0.004f), new Vector3(0.068f, 0.004f, 0.072f), Suede());
-            Bx(hand, "Knuckles", new Vector3(0f, 0.0165f, 0.03f), new Vector3(0.078f, 0.009f, 0.024f), Cuff());
-            Bx(hand, "BackPad", new Vector3(0f, 0.0158f, -0.012f), new Vector3(0.06f, 0.004f, 0.04f), Cuff());
-            Bx(hand, "Cuff", new Vector3(0f, 0.001f, -0.068f), new Vector3(0.074f, 0.04f, 0.05f), Cuff());
-            Bx(hand, "Strap", new Vector3(0f, 0.001f, -0.066f), new Vector3(0.078f, 0.044f, 0.016f), Strap());
+            Transform Shape(Transform p, string n, Mesh mesh, params Material[] mats)
+            {
+                var t = Part(p, n, Own(mesh), mats[0]);
+                t.GetComponent<MeshRenderer>().sharedMaterials = mats;
+                return t;
+            }
+            // palm (+Z fingers, +Y back of the hand, +X thumb side): one shape from the wrist to the knuckles
+            Shape(hand, "Palm", Loft(new[] {
+                    new Ring(-0.058f, 0.0280f, 0.0170f), new Ring(-0.046f, 0.0310f, 0.0168f), new Ring(-0.030f, 0.0365f, 0.0160f),
+                    new Ring(-0.012f, 0.0395f, 0.0152f), new Ring(0.008f, 0.0408f, 0.0148f), new Ring(0.026f, 0.0410f, 0.0142f),
+                    new Ring(0.038f, 0.0402f, 0.0128f), new Ring(0.046f, 0.0380f, 0.0100f), new Ring(0.050f, 0.0340f, 0.0060f) },
+                24, 2.7f, (z, sn) => sn < -0.5f && z > -0.040f && z < 0.040f), Glove(), Suede());
+            // the muscle at the base of the thumb
+            Shape(hand, "Thenar", Loft(Ellipsoid(0.0185f, 0.0150f, 0.036f), 18, 2f, (z, sn) => sn < -0.35f && Mathf.Abs(z) < 0.030f), Glove(), Suede())
+                .SetLocalPositionAndRotation(new Vector3(0.024f, -0.0045f, -0.014f), Quaternion.Euler(0f, 18f, 0f));
+            RB(hand, "BackPad", new Vector3(0f, 0.0135f, -0.012f), new Vector3(0.048f, 0.006f, 0.042f), 0.003f, Cuff());
+            RB(hand, "KnuckleGuard", new Vector3(0f, 0.0128f, 0.028f), new Vector3(0.066f, 0.008f, 0.022f), 0.004f, Cuff());
+            // cuff (gauntlet, round at the back so the sleeve can turn about the wrist) and the velcro strap with its tab
+            Shape(hand, "Cuff", Loft(new[] {
+                    new Ring(-0.100f, 0.0100f, 0.0080f), new Ring(-0.096f, 0.0200f, 0.0165f), new Ring(-0.088f, 0.0275f, 0.0225f),
+                    new Ring(-0.076f, 0.0315f, 0.0250f), new Ring(-0.062f, 0.0330f, 0.0245f), new Ring(-0.048f, 0.0340f, 0.0225f),
+                    new Ring(-0.043f, 0.0335f, 0.0205f), new Ring(-0.041f, 0.0310f, 0.0180f) }, 22, 2.2f, null), Cuff());
+            Shape(hand, "Strap", Loft(new[] {
+                    new Ring(-0.0625f, 0.0325f, 0.0240f), new Ring(-0.0615f, 0.0350f, 0.0264f), new Ring(-0.0555f, 0.0356f, 0.0262f),
+                    new Ring(-0.0485f, 0.0358f, 0.0247f), new Ring(-0.0475f, 0.0335f, 0.0220f) }, 22, 2.2f, null), Strap());
+            RB(hand, "StrapTab", new Vector3(-0.010f, 0.0262f, -0.055f), new Vector3(0.020f, 0.0045f, 0.017f), 0.002f, Strap(), new Vector3(-5f, 0f, 4f));
             var sleeve = new GameObject("Forearm").transform;      // aimed at the shoulder every frame (wrist bends)
             sleeve.SetParent(hand, false);
             sleeve.localPosition = new Vector3(0f, 0.003f, -0.075f);
             h.sleeve = sleeve;
-            Bx(sleeve, "Sleeve", new Vector3(0f, 0f, -0.6f), new Vector3(0.072f, 0.064f, 1.2f), Sleeve());   // long enough to leave the screen
+            // elastic sleeve cuff over the glove's gauntlet, then the sleeve (long enough to leave the screen) with a fold
+            Part(sleeve, "SleeveCuff", Own(TubeMesh(new[] { 0.014f, 0.009f, 0.0f, -0.012f, -0.024f, -0.03f },
+                                                 new[] { 0.033f, 0.0385f, 0.040f, 0.040f, 0.0385f, 0.036f }, 0.86f, true)), SleeveCuff());
+            Part(sleeve, "Sleeve", Own(TubeMesh(new[] { -0.024f, -0.05f, -0.07f, -0.083f, -0.097f, -0.13f, -0.3f, -0.6f, -1.2f },
+                                             new[] { 0.0365f, 0.040f, 0.0425f, 0.0455f, 0.0435f, 0.0445f, 0.047f, 0.050f, 0.054f }, 0.88f, false)), Sleeve());
 
-            float[] fx = { 0.031f, 0.0105f, -0.0105f, -0.031f };      // index .. pinky (thumb side = +X)
-            float[] l1 = { 0.042f, 0.046f, 0.043f, 0.034f };
-            float[] l2 = { 0.036f, 0.040f, 0.037f, 0.030f };
-            float[] fz = { 0.046f, 0.047f, 0.046f, 0.042f };
+            float[] fx = { 0.0295f, 0.0098f, -0.0102f, -0.0295f };    // index .. pinky (thumb side = +X)
+            float[] l1 = { 0.042f, 0.046f, 0.043f, 0.034f };          // proximal
+            float[] l2 = { 0.036f, 0.040f, 0.037f, 0.030f };          // middle + distal
+            float[] fz = { 0.043f, 0.045f, 0.044f, 0.039f };
+            float[] fw = { 0.0192f, 0.0196f, 0.0188f, 0.0168f };      // finger width
             for (int i = 0; i < 4; i++)
             {
-                var a = new GameObject("FingerA" + i).transform;
-                a.SetParent(hand, false);
-                a.localPosition = new Vector3(fx[i], -0.002f, fz[i]);
-                a.localRotation = Quaternion.Euler(0f, Splay[i], 0f);
-                Bx(a, "Seg", new Vector3(0f, 0f, l1[i] * 0.5f), new Vector3(0.0185f, 0.02f, l1[i] + 0.004f), Glove());
-                var b = new GameObject("FingerB" + i).transform;
-                b.SetParent(a, false);
-                b.localPosition = new Vector3(0f, 0f, l1[i]);
-                Bx(b, "Seg", new Vector3(0f, 0f, l2[i] * 0.5f), new Vector3(0.0175f, 0.0185f, l2[i]), Glove());
-                Bx(b, "Tip", new Vector3(0f, -0.0085f, l2[i] * 0.62f), new Vector3(0.0155f, 0.004f, l2[i] * 0.62f), Suede());
-                h.fingerA[i] = a; h.fingerB[i] = b;
+                float w = fw[i];
+                var f = BuildFinger(hand, "Finger", i, new Vector3(fx[i], -0.0015f, fz[i]), w, l1[i], l2[i] * 0.57f, l2[i] * 0.43f, 1f);
+                f[0].localRotation = Quaternion.Euler(0f, Splay[i], 0f);
+                RB(f[0], "Pad", new Vector3(0f, w * 0.44f, l1[i] * 0.52f), new Vector3(w * 0.62f, 0.005f, l1[i] * 0.5f), 0.0024f, Cuff());
+                RB(f[0], "Ridge", new Vector3(0f, w * 0.45f, -0.004f), new Vector3(w * 0.84f, 0.0095f, 0.015f), 0.0045f, Strap());   // knuckle guard ridge
+                h.fingerA[i] = f[0]; h.fingerB[i] = f[1]; h.fingerC[i] = f[2];
             }
-            var thumbA = new GameObject("ThumbA").transform;
-            thumbA.SetParent(hand, false);
-            thumbA.localPosition = new Vector3(0.036f, -0.008f, -0.022f);
-            Bx(thumbA, "Seg", new Vector3(0f, 0f, 0.021f), new Vector3(0.022f, 0.021f, 0.046f), Glove());
-            var thumbB = new GameObject("ThumbB").transform;
-            thumbB.SetParent(thumbA, false);
-            thumbB.localPosition = new Vector3(0f, 0f, 0.042f);
-            Bx(thumbB, "Seg", new Vector3(0f, 0f, 0.016f), new Vector3(0.0195f, 0.019f, 0.034f), Glove());
-            Bx(thumbB, "Tip", new Vector3(0f, -0.0085f, 0.02f), new Vector3(0.016f, 0.004f, 0.022f), Suede());
-            h.thumbA = thumbA; h.thumbB = thumbB;
+            var th = BuildFinger(hand, "Thumb", 0, new Vector3(0.032f, -0.006f, -0.022f), 0.0212f, 0.042f, 0.020f, 0.016f, 1.18f);
+            Transform thumbA = th[0], thumbB = th[1], thumbC = th[2];
+            h.thumbA = thumbA; h.thumbB = thumbB; h.thumbC = thumbC;
             if (right) hand.localScale = new Vector3(-1f, 1f, 1f);   // the right hand is the left one mirrored
             SetGrip(h, 0.3f);
             return h;
+        }
+
+        Mesh Own(Mesh m) { ownedMeshes.Add(m); return m; }
+
+        // One finger as a single skin over three joints, so it bends without gaps: slightly thicker at the
+        // joints, a round tip, suede on the underside of the last joint. `root` = extra thickness at its base.
+        Transform[] BuildFinger(Transform hand, string name, int i, Vector3 at, float w, float la, float lb, float lc, float root)
+        {
+            var a = new GameObject(name + "A" + i).transform;
+            a.SetParent(hand, false);
+            a.localPosition = at;
+            var b = new GameObject(name + "B" + i).transform;
+            b.SetParent(a, false);
+            b.localPosition = new Vector3(0f, 0f, la);
+            var c = new GameObject(name + "C" + i).transform;
+            c.SetParent(b, false);
+            c.localPosition = new Vector3(0f, 0f, lb);
+
+            float h = w * 0.5f, j1 = la, j2 = la + lb, end = la + lb + lc + 0.003f;
+            var rings = new List<Ring>();
+            void Add(float z, float k) => rings.Add(new Ring(z, h * k, h * k * 1.02f));
+            Add(-0.016f, 0.55f * root); Add(-0.013f, 0.85f * root); Add(-0.007f, 1.0f * root); Add(0.002f, 1.0f * Mathf.Lerp(1f, root, 0.7f));
+            Add(la * 0.35f, 0.97f * Mathf.Lerp(1f, root, 0.35f)); Add(la * 0.65f, 0.94f);
+            foreach (float d in new[] { -0.0065f, -0.0035f, 0f, 0.0035f, 0.0065f }) Add(j1 + d, 0.985f - Mathf.Abs(d) * 5f);
+            foreach (float d in new[] { -0.0055f, -0.003f, 0f, 0.003f, 0.0055f }) Add(j2 + d, 0.935f - Mathf.Abs(d) * 5f);
+            float tip = h * 0.88f, z0 = Mathf.Max(end - tip, j2 + 0.0065f);
+            foreach (float deg in new[] { 0f, 22f, 42f, 60f, 75f, 86f })
+                rings.Add(new Ring(Mathf.Lerp(z0, end, Mathf.Sin(deg * Mathf.Deg2Rad)), tip * Mathf.Cos(deg * Mathf.Deg2Rad), tip * Mathf.Cos(deg * Mathf.Deg2Rad)));
+            var mesh = Own(Loft(rings.ToArray(), 16, 2.15f, (z, sn) => sn < -0.2f && z > j2 - 0.002f && z < z0 + tip * 0.8f));
+
+            var verts = mesh.vertices;
+            var weights = new BoneWeight[verts.Length];
+            for (int k = 0; k < verts.Length; k++)
+            {
+                float z = verts[k].z;
+                bool last = z > (j1 + j2) * 0.5f;
+                float t = Mathf.SmoothStep(0f, 1f, last ? Mathf.InverseLerp(j2 - 0.006f, j2 + 0.006f, z) : Mathf.InverseLerp(j1 - 0.007f, j1 + 0.007f, z));
+                weights[k] = new BoneWeight { boneIndex0 = last ? 1 : 0, weight0 = 1f - t, boneIndex1 = last ? 2 : 1, weight1 = t };
+            }
+            mesh.boneWeights = weights;
+            mesh.bindposes = new[] { Matrix4x4.identity, Matrix4x4.Translate(new Vector3(0f, 0f, -j1)), Matrix4x4.Translate(new Vector3(0f, 0f, -j2)) };
+
+            var go = new GameObject(name + "Skin" + i);
+            go.transform.SetParent(a, false);
+            var smr = go.AddComponent<SkinnedMeshRenderer>();
+            smr.sharedMesh = mesh;
+            smr.bones = new[] { a, b, c };
+            smr.rootBone = a;
+            smr.quality = SkinQuality.Bone2;      // whatever the graphics preset says
+            smr.updateWhenOffscreen = true;       // right bounds in every pose
+            smr.sharedMaterials = new[] { Glove(), Suede() };
+            Quiet(smr);
+            return new[] { a, b, c };
         }
 
         static readonly float[] Splay = { 4f, 1f, -2f, -6f };
 
         void SetGrip(float g) => SetGrip(L, g);
 
+        // grip 0 = open hand .. 1 = fist; the middle and last finger joints share the curl (the last a bit less)
         static void SetGrip(HandRig h, float g)
         {
             g = Mathf.Clamp01(g);
@@ -475,10 +548,12 @@ namespace AirsoftFPS
             {
                 float extra = i * 4f;   // the little finger curls a bit more
                 h.fingerA[i].localRotation = Quaternion.Euler(Mathf.Lerp(6f, 72f + extra, g), Mathf.Lerp(Splay[i], 0f, g), 0f);
-                h.fingerB[i].localRotation = Quaternion.Euler(Mathf.Lerp(8f, 88f, g), 0f, 0f);
+                h.fingerB[i].localRotation = Quaternion.Euler(Mathf.Lerp(6f, 66f, g), 0f, 0f);
+                h.fingerC[i].localRotation = Quaternion.Euler(Mathf.Lerp(4f, 42f + extra * 0.5f, g), 0f, 0f);
             }
             h.thumbA.localRotation = Quaternion.Euler(Mathf.Lerp(12f, 34f, g), Mathf.Lerp(48f, 18f, g), Mathf.Lerp(-20f, -45f, g));
-            h.thumbB.localRotation = Quaternion.Euler(Mathf.Lerp(6f, 38f, g), 0f, 0f);
+            h.thumbB.localRotation = Quaternion.Euler(Mathf.Lerp(4f, 24f, g), 0f, 0f);
+            h.thumbC.localRotation = Quaternion.Euler(Mathf.Lerp(4f, 26f, g), 0f, 0f);
         }
 
         // ───────── keyframes ─────────
@@ -951,7 +1026,7 @@ namespace AirsoftFPS
             return go.transform;
         }
 
-        static void Quiet(MeshRenderer mr)
+        static void Quiet(Renderer mr)
         {
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             mr.receiveShadows = false;
@@ -1017,6 +1092,157 @@ namespace AirsoftFPS
             return m;
         }
 
+        // Box of `size` with edges and corners rounded to radius `rad`, smooth shaded (a grid on each face,
+        // pushed out onto the rounded surface). `m` grid steps across each rounded band.
+        static Mesh RoundBoxMesh(Vector3 size, float rad, int m = 4)
+        {
+            rad = Mathf.Clamp(rad, 0f, 0.5f * Mathf.Min(size.x, Mathf.Min(size.y, size.z)));
+            string key = $"{size.x * 1e4f:0}_{size.y * 1e4f:0}_{size.z * 1e4f:0}_{rad * 1e4f:0}_{m}";
+            if (s_rounded.TryGetValue(key, out var cached) && cached != null) return cached;
+            Vector3 h = size * 0.5f, inner = h - Vector3.one * rad;
+            List<float> Coords(float hh, float ii)
+            {
+                var c = new List<float>();
+                for (int k = 0; k <= m; k++) c.Add(-hh + (hh - ii) * k / m);
+                if (ii > 1e-5f) c.Add(ii);
+                for (int k = 1; k <= m; k++) c.Add(ii + (hh - ii) * k / m);
+                return c;
+            }
+            var cs = new[] { Coords(h.x, inner.x), Coords(h.y, inner.y), Coords(h.z, inner.z) };
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var t = new List<int>();
+            for (int axis = 0; axis < 3; axis++)
+                for (int sgn = -1; sgn <= 1; sgn += 2)
+                {
+                    int ba = (axis + 1) % 3, ca = (axis + 2) % 3;
+                    var cb = cs[ba]; var cc = cs[ca];
+                    int b0 = v.Count;
+                    for (int i = 0; i < cb.Count; i++)
+                        for (int j = 0; j < cc.Count; j++)
+                        {
+                            Vector3 p = Vector3.zero;
+                            p[axis] = sgn * h[axis]; p[ba] = cb[i]; p[ca] = cc[j];
+                            Vector3 cl = new Vector3(Mathf.Clamp(p.x, -inner.x, inner.x), Mathf.Clamp(p.y, -inner.y, inner.y), Mathf.Clamp(p.z, -inner.z, inner.z));
+                            Vector3 d = p - cl;
+                            Vector3 nn;
+                            if (d.sqrMagnitude < 1e-14f) { nn = Vector3.zero; nn[axis] = sgn; }
+                            else nn = d.normalized;
+                            v.Add(cl + nn * rad);
+                            n.Add(nn);
+                        }
+                    for (int i = 0; i < cb.Count - 1; i++)
+                        for (int j = 0; j < cc.Count - 1; j++)
+                        {
+                            int a = b0 + i * cc.Count + j, b = a + cc.Count;
+                            t.Add(a); t.Add(b); t.Add(b + 1);
+                            t.Add(a); t.Add(b + 1); t.Add(a + 1);
+                        }
+                }
+            var mesh = new Mesh { name = "VMRoundBox" };
+            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTriangles(t, 0);
+            FixWinding(mesh);
+            mesh.RecalculateBounds();
+            s_rounded[key] = mesh;
+            return mesh;
+        }
+
+        // A cross-section of a lofted shape: half width and half height at z.
+        struct Ring
+        {
+            public float z, rx, ry;
+            public Ring(float z, float rx, float ry) { this.z = z; this.rx = rx; this.ry = ry; }
+        }
+
+        static Ring[] Ellipsoid(float rx, float ry, float rz)
+        {
+            var list = new List<Ring>();
+            for (int k = 0; k <= 10; k++)
+            {
+                float a = Mathf.Lerp(-84f, 84f, k / 10f) * Mathf.Deg2Rad;
+                list.Add(new Ring(Mathf.Sin(a) * rz, Mathf.Cos(a) * rx, Mathf.Cos(a) * ry));
+            }
+            return list.ToArray();
+        }
+
+        // A closed smooth shape through the rings (z ascending); power 2 = oval sections, higher = squarer.
+        // Faces for which patch(z, sine of the angle round the section: -1 = palm side) holds go to submesh 1.
+        static Mesh Loft(Ring[] rings, int sides, float power, System.Func<float, float, bool> patch)
+        {
+            var v = new List<Vector3>(); var t0 = new List<int>(); var t1 = new List<int>();
+            foreach (var g in rings)
+                for (int s = 0; s < sides; s++)
+                {
+                    float a = s * Mathf.PI * 2f / sides, c = Mathf.Cos(a), n = Mathf.Sin(a);
+                    v.Add(new Vector3(Mathf.Sign(c) * Mathf.Pow(Mathf.Abs(c), 2f / power) * g.rx,
+                                      Mathf.Sign(n) * Mathf.Pow(Mathf.Abs(n), 2f / power) * g.ry, g.z));
+                }
+            for (int i = 0; i < rings.Length - 1; i++)
+                for (int s = 0; s < sides; s++)
+                {
+                    int a = i * sides + s, a2 = i * sides + (s + 1) % sides, b = a + sides, b2 = a2 + sides;
+                    float sn = Mathf.Sin((s + 0.5f) * Mathf.PI * 2f / sides);
+                    var t = patch != null && patch((rings[i].z + rings[i + 1].z) * 0.5f, sn) ? t1 : t0;
+                    t.Add(a); t.Add(a2); t.Add(b2);
+                    t.Add(a); t.Add(b2); t.Add(b);
+                }
+            int first = v.Count; v.Add(new Vector3(0f, 0f, rings[0].z));
+            int last = v.Count; v.Add(new Vector3(0f, 0f, rings[rings.Length - 1].z));
+            int top = (rings.Length - 1) * sides;
+            for (int s = 0; s < sides; s++)
+            {
+                int s2 = (s + 1) % sides;
+                t0.Add(first); t0.Add(s2); t0.Add(s);
+                t0.Add(last); t0.Add(top + s); t0.Add(top + s2);
+            }
+            var mesh = new Mesh { name = "VMLoft" };
+            mesh.SetVertices(v);
+            mesh.subMeshCount = patch != null ? 2 : 1;
+            mesh.SetTriangles(t0, 0);
+            if (patch != null) mesh.SetTriangles(t1, 1);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        // A smooth tube along Z through rings at z[i] with radius r[i] (oval: height = r * squash), outward
+        // normals following the taper; capped at the first ring when capStart.
+        static Mesh TubeMesh(float[] z, float[] r, float squash, bool capStart, int sides = 18)
+        {
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var t = new List<int>();
+            for (int i = 0; i < z.Length; i++)
+            {
+                int i0 = Mathf.Max(0, i - 1), i1 = Mathf.Min(z.Length - 1, i + 1);
+                float slope = (r[i1] - r[i0]) / (z[i1] - z[i0]);      // dr/dz
+                for (int s = 0; s <= sides; s++)
+                {
+                    float a = s * Mathf.PI * 2f / sides;
+                    float cx = Mathf.Cos(a), sy = Mathf.Sin(a);
+                    v.Add(new Vector3(cx * r[i], sy * r[i] * squash, z[i]));
+                    n.Add(new Vector3(cx, sy / squash, -slope).normalized);
+                }
+            }
+            int row = sides + 1;
+            for (int i = 0; i < z.Length - 1; i++)
+                for (int s = 0; s < sides; s++)
+                {
+                    int a = i * row + s, b = a + row;
+                    t.Add(a); t.Add(b); t.Add(b + 1);
+                    t.Add(a); t.Add(b + 1); t.Add(a + 1);
+                }
+            if (capStart)
+            {
+                int c = v.Count;
+                Vector3 nn = z[1] < z[0] ? Vector3.forward : Vector3.back;
+                v.Add(new Vector3(0f, 0f, z[0])); n.Add(nn);
+                for (int s = 0; s <= sides; s++) { v.Add(v[s]); n.Add(nn); }
+                for (int s = 0; s < sides; s++) { t.Add(c); t.Add(c + 1 + s); t.Add(c + 2 + s); }
+            }
+            var mesh = new Mesh { name = "VMTube" };
+            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTriangles(t, 0);
+            FixWinding(mesh);
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
         // Make every triangle face along its vertex normal (Unity: clockwise = front), whatever order it was built in.
         static void FixWinding(Mesh m)
         {
@@ -1046,6 +1272,7 @@ namespace AirsoftFPS
         static Material Cuff() => Mat(ref s_cuff, CuffCol);
         static Material Strap() => Mat(ref s_strap, StrapCol);
         static Material Sleeve() => Mat(ref s_sleeve, SleeveCol, 0.05f);
+        static Material SleeveCuff() => Mat(ref s_sleeveCuff, SleeveCuffCol, 0.05f);
         static Material MagMat() => Mat(ref s_magMat, new Color(0.13f, 0.13f, 0.14f), 0.3f);
         static Material Black() => Mat(ref s_black, new Color(0.07f, 0.07f, 0.075f), 0.3f);
         static Material Brass() => Mat(ref s_brass, new Color(0.78f, 0.6f, 0.25f), 0.55f);

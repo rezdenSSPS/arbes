@@ -24,7 +24,8 @@ namespace AirsoftFPS.Editor
     // Batch (one match per run): Unity -batchmode -projectPath <p> -executeMethod AirsoftFPS.Editor.MenuShotsCapture.RunBatch
     //     -shotMode <GameModeType int> -shotMap <MapCatalog index> [-shotWeapon <weapon index>] [-shotSeed n] [-shotDelay s]
     // All the menu pictures at once: tools/menu_shots.sh
-    public static class MenuShotsCapture
+    // -shotVideo 1 records short video clips instead (MenuShotsCapture.Clips.cs, tools/menu_clips.sh).
+    public static partial class MenuShotsCapture
     {
         const string DIR = "Assets/Resources/MenuShots";
         const int W = 1600, H = 900, SS = 2;   // output size, supersampling
@@ -52,10 +53,11 @@ namespace AirsoftFPS.Editor
                 if (a[i] == "-shotWeapon") weaponIndex = int.Parse(a[i + 1]);
                 if (a[i] == "-shotSeed") UnityEngine.Random.InitState(int.Parse(a[i + 1]));
                 if (a[i] == "-shotDelay") delay = float.Parse(a[i + 1], System.Globalization.CultureInfo.InvariantCulture);
+                if (a[i] == "-shotVideo") video = a[i + 1] != "0";
             }
             stage = 0; shot = 0; fpWeaponSet = false;
             savedBotFill = PlayerPrefs.GetInt("Airsoft.Bots", 0);
-            Directory.CreateDirectory(DIR);
+            Directory.CreateDirectory(video ? CLIP_DIR : DIR);
             EditorSceneManager.OpenScene("Assets/Scenes/AirsoftLobby.unity", OpenSceneMode.Single);
             runStart = stageStart = EditorApplication.timeSinceStartup;
             EditorApplication.update += Tick;
@@ -69,6 +71,8 @@ namespace AirsoftFPS.Editor
         {
             Debug.Log("[Airsoft] Menu shots: " + why);
             EditorApplication.update -= Tick;
+            StopClip();
+            Time.captureFramerate = 0;
             PlayerPrefs.SetInt("Airsoft.Bots", savedBotFill);
             PlayerPrefs.Save();
             EditorApplication.Exit(why.StartsWith("done") ? 0 : 1);
@@ -82,7 +86,7 @@ namespace AirsoftFPS.Editor
 
         static void Tick()
         {
-            if (EditorApplication.timeSinceStartup - runStart > 300) { Finish("timed out in stage " + stage); return; }
+            if (EditorApplication.timeSinceStartup - runStart > (video ? 600 : 300)) { Finish("timed out in stage " + stage); return; }
             if (!EditorApplication.isPlaying) return;
             var nm = NetworkManager.Singleton;
             var mn = MatchNet.Instance;
@@ -110,11 +114,12 @@ namespace AirsoftFPS.Editor
                     case 3:
                         if (SceneManager.GetActiveScene().name != MatchNet.CurrentMapScene || Me() == null || MatchNet.IntroFrozen || InStage < 2)
                         { if (InStage > 60) Finish("arena never came up"); return; }
-                        liveAt = EditorApplication.timeSinceStartup + delay;
+                        liveAt = (video ? Time.timeAsDouble : EditorApplication.timeSinceStartup) + delay;
                         // the photographer must stay alive (bots also leave a protected player alone)
                         Me().GetComponent<Health>().spawnProtectedUntil.Value = nm.ServerTime.Time + 600;
                         Next(); break;
                     default:
+                        if (video) { TickClips(mn); break; }
                         double t = EditorApplication.timeSinceStartup - liveAt;
                         if (!fpWeaponSet && t > AT[0] - 1.5f) { SetWeapon(); fpWeaponSet = true; }
                         if (shot >= AT.Length) { Finish("done " + shot + " shots"); return; }

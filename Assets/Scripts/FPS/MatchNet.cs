@@ -196,6 +196,7 @@ namespace AirsoftFPS
 
             if (nm.IsServer) { TickIntro(); TickMatchClock(); }
             BotsUpdate();
+            TrainingTick();                  // TRAINING: the firing range (MatchNet.Training.cs)
             WindSystem.SyncWorld();          // windsocks in the arena
             NightLighting.Tick(this);        // night match: dark arena, lamps, headlamp
             ObjectiveMode.Sync(this, nm);   // objective modes (CTF, Domination): create / remove the rules object
@@ -338,7 +339,7 @@ namespace AirsoftFPS
         }
 
         // True when the current mode plays with the time limit (Co-op never does).
-        public bool UsesTimeLimit => Mode != GameModeType.Coop && TimeLimitMinutes > 0
+        public bool UsesTimeLimit => Mode != GameModeType.Coop && TimeLimitMinutes > 0 && !Training
                                      && !ObjectiveMode.HasOwnClock(Mode);   // Bomb / VIP: timed rounds instead
 
         // Seconds left on the match clock (valid on everyone), or -1 when there is no clock.

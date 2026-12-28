@@ -151,6 +151,19 @@ namespace AirsoftFPS
             }
         }
 
+        // Owner: put the player somewhere, facing yaw, looking level (TrainingRange's start line).
+        public void Teleport(Vector3 pos, float yaw)
+        {
+            if (cc == null) cc = GetComponent<CharacterController>();
+            cc.enabled = false;
+            transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
+            velocity = Vector3.zero;
+            horiz = Vector3.zero;
+            xRotation = 0f;
+            if (cameraHolder) cameraHolder.localRotation = Quaternion.identity;
+            cc.enabled = true;
+        }
+
         void HandleLook()
         {
             var mouse = Mouse.current;

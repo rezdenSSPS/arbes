@@ -10,20 +10,22 @@ using UnityEngine.Rendering.Universal;
 namespace AirsoftFPS.Editor
 {
     // Builds the maps modelled in Blender (tools/Blender/build_*.py → Assets/Models/Maps/<Map>.fbx) into
-    // playable scenes: "Outpost" (AirsoftOutpost.unity, the walled 68 x 47 m compound from the design PDF)
-    // and "Forest" (AirsoftForest.unity, 80 x 80 m woodland).
+    // playable scenes: "Outpost" (AirsoftOutpost.unity, the walled 68 x 47 m compound from the design PDF),
+    // "Forest" (AirsoftForest.unity, 80 x 80 m woodland), "Harbor" (AirsoftHarbor.unity, 76 x 54 m cargo quay)
+    // and "Alpine" (AirsoftAlpine.unity, 76 x 76 m snowed-in mountain base).
     //
     // The FBX carries everything the scene needs, by object name:
     //   "VIS_..."  visual only (no collider)       "MMH_..." visual only, hidden on the minimap / preview
+    //   "COL_..."  collider only, never drawn (the solid part of a "MMH_" roof, unseen safety walls)
     //   "GP_..."   gameplay points (empties):  GP_Spawn_R_n / GP_Spawn_B_n / GP_Spawn_F_n (Red / Blue / anyone),
     //              GP_Enemy_n (co-op bots), GP_RedBase, GP_BlueBase, GP_CP_A..C, GP_Bomb_A..B, GP_VipStart,
-    //              GP_VipExtract. Each is dropped onto the ground below it.
+    //              GP_VipExtract. Each is dropped onto the ground below it. GP_Light_n: a warm indoor light there.
     //   "Probe_*"  axis check (Blender east / north / up must come out as Unity +X / +Z / +Y)
     //   anything else gets a MeshCollider. Blender material names become URP materials "<Map>_<name>", so
     //   footstep / impact sounds still work by name (Surfaces.cs).
     //
-    // Menu: Tools/Airsoft/Build Outpost Map, Tools/Airsoft/Build Forest Map.
-    // Batch: -executeMethod AirsoftFPS.Editor.AirsoftBlenderMapBuilder.BuildAll, then (separate run)
+    // Menu: Tools/Airsoft/Build Outpost Map (Forest, Harbor, Alpine).
+    // Batch: -executeMethod AirsoftFPS.Editor.AirsoftBlenderMapBuilder.BuildAll [-onlyMap Harbor], then (separate run)
     //        -executeMethod AirsoftFPS.Editor.AirsoftWarehouseBuilder.RenderMapPreviews
     public static class AirsoftBlenderMapBuilder
     {
@@ -36,6 +38,7 @@ namespace AirsoftFPS.Editor
             public Color sun, fogColor, ambSky, ambEquator, ambGround;
             public float sunIntensity, sunPitch, sunYaw, fogStart, fogEnd;
             public float exposure, saturation, temperature;
+            public bool snow;           // falling snow (Snowfall)
         }
 
         static readonly Config Outpost = new Config
@@ -56,7 +59,27 @@ namespace AirsoftFPS.Editor
             exposure = 0.6f, saturation = 8f, temperature = -2f,
         };
 
-        static readonly Config[] All = { Outpost, Forest };
+        // a clear morning over the water
+        static readonly Config Harbor = new Config
+        {
+            map = "Harbor", scene = "AirsoftHarbor", halfX = 38f, halfZ = 27f, previewHalf = 39.5f,
+            sun = new Color(1f, 0.88f, 0.72f), sunIntensity = 1.45f, sunPitch = 42f, sunYaw = 328f,
+            ambSky = new Color(0.55f, 0.65f, 0.76f), ambEquator = new Color(0.48f, 0.51f, 0.53f), ambGround = new Color(0.27f, 0.27f, 0.27f),
+            fogColor = new Color(0.68f, 0.76f, 0.82f), fogStart = 60f, fogEnd = 260f,
+            exposure = 0.5f, saturation = 6f, temperature = 3f,
+        };
+
+        // a cold, bright day with light snowfall
+        static readonly Config Alpine = new Config
+        {
+            map = "Alpine", scene = "AirsoftAlpine", halfX = 38f, halfZ = 38f, previewHalf = 40f,
+            sun = new Color(1f, 0.92f, 0.82f), sunIntensity = 1.1f, sunPitch = 38f, sunYaw = 130f,
+            ambSky = new Color(0.50f, 0.60f, 0.74f), ambEquator = new Color(0.44f, 0.49f, 0.57f), ambGround = new Color(0.36f, 0.39f, 0.44f),
+            fogColor = new Color(0.74f, 0.81f, 0.89f), fogStart = 40f, fogEnd = 330f,
+            exposure = 0.15f, saturation = 4f, temperature = -6f, snow = true,
+        };
+
+        static readonly Config[] All = { Outpost, Forest, Harbor, Alpine };
 
         static readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
         static Transform root;
@@ -74,9 +97,19 @@ namespace AirsoftFPS.Editor
         [MenuItem("Tools/Airsoft/Build Forest Map")]
         public static void BuildForest() => BuildInteractive(Forest);
 
+        [MenuItem("Tools/Airsoft/Build Harbor Map")]
+        public static void BuildHarbor() => BuildInteractive(Harbor);
+
+        [MenuItem("Tools/Airsoft/Build Alpine Map")]
+        public static void BuildAlpine() => BuildInteractive(Alpine);
+
+        // Every Blender map, or just the one named by -onlyMap.
         public static void BuildAll()
         {
-            foreach (var c in All) Build(c);
+            var a = System.Environment.GetCommandLineArgs();
+            int i = System.Array.IndexOf(a, "-onlyMap");
+            string only = i >= 0 && i + 1 < a.Length ? a[i + 1] : null;
+            foreach (var c in All) if (only == null || c.map == only) Build(c);
         }
 
         static void BuildInteractive(Config cfg)
@@ -111,6 +144,7 @@ namespace AirsoftFPS.Editor
             Sky();
             Boundary(cfg);
             PostProcessing(cfg);
+            if (cfg.snow) AddSnowfall(cfg);
             Physics.SyncTransforms();
 
             var spawns = new List<(Vector3 pos, int team)>();
@@ -118,6 +152,7 @@ namespace AirsoftFPS.Editor
             foreach (var kv in points)
             {
                 string n = kv.Key;
+                if (n.StartsWith("GP_Light_")) { AddIndoorLight(kv.Value); continue; }
                 Vector3 g = Ground(kv.Value);
                 if (n.StartsWith("GP_Spawn_R_")) spawns.Add((g + Vector3.up, 1));
                 else if (n.StartsWith("GP_Spawn_B_")) spawns.Add((g + Vector3.up, 2));
@@ -201,6 +236,24 @@ namespace AirsoftFPS.Editor
             return new Dictionary<string, Vector3>(d);
         }
 
+        // Closed boxes big enough for a patch of NavMesh inside: marked not walkable, so no bot picks a goal in there.
+        static readonly string[] Closed = { "Container_Box", "SteelSiteOffice", "SkiHutWood" };
+
+        static void CloseForBots(GameObject go, Bounds world)
+        {
+            foreach (var c in Closed)
+            {
+                if (!go.name.StartsWith(c)) continue;
+                var v = new GameObject("NoBots_" + go.name).AddComponent<Unity.AI.Navigation.NavMeshModifierVolume>();
+                v.transform.SetParent(root, false);
+                v.transform.position = world.center;
+                v.center = Vector3.zero;
+                v.size = world.size + new Vector3(0f, 0.3f, 0f);
+                v.area = 1;   // Not Walkable
+                return;
+            }
+        }
+
         static void SetUpMeshes(Transform model, Config cfg)
         {
             foreach (var mr in model.GetComponentsInChildren<MeshRenderer>(true))
@@ -217,6 +270,8 @@ namespace AirsoftFPS.Editor
                 if (n.StartsWith("VIS_") || n.StartsWith("MMH_")) continue;
                 var mf = go.GetComponent<MeshFilter>();
                 if (mf != null && mf.sharedMesh != null) go.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
+                CloseForBots(go, mr.bounds);
+                if (n.StartsWith("COL_")) mr.enabled = false;   // kept (disabled): its material names the impact sound
             }
         }
 
@@ -251,6 +306,8 @@ namespace AirsoftFPS.Editor
             }
             m.SetColor("_BaseColor", c);
             m.color = c;
+            if (n.StartsWith("Water")) smooth = 0.9f;
+            else if (n.StartsWith("Glass") || n == "IceLake") smooth = 0.75f;
             m.SetFloat("_Smoothness", metal > 0.3f ? 0.35f : smooth);
             m.SetFloat("_Metallic", metal);
             EditorUtility.SetDirty(m);
@@ -352,6 +409,60 @@ namespace AirsoftFPS.Editor
             v.isGlobal = true;
             v.priority = 1;
             v.sharedProfile = profile;
+        }
+
+        // A lit bulb inside a building (day and night), cheap: no shadows.
+        static void AddIndoorLight(Vector3 p)
+        {
+            var go = new GameObject("IndoorLight");
+            go.transform.SetParent(root, false);
+            go.transform.position = p;
+            var l = go.AddComponent<Light>();
+            l.type = LightType.Point;
+            l.color = new Color(1f, 0.89f, 0.72f);
+            l.intensity = 5f;
+            l.range = 11f;
+            l.shadows = LightShadows.None;
+        }
+
+        // Falling snow around the player's camera; the flake is a small round alpha-clipped dot.
+        static void AddSnowfall(Config cfg)
+        {
+            string folder = "Assets/Materials/" + cfg.map, tp = folder + "/SnowFlake.png", mp = folder + "/SnowFlake.mat";
+            if (!File.Exists(tp))
+            {
+                const int N = 32;
+                var tex = new Texture2D(N, N, TextureFormat.RGBA32, false);
+                for (int y = 0; y < N; y++)
+                    for (int x = 0; x < N; x++)
+                    {
+                        float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), Vector2.one * N * 0.5f) / (N * 0.5f);
+                        tex.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01((1f - d) * 3f)));
+                    }
+                File.WriteAllBytes(tp, tex.EncodeToPNG());
+                Object.DestroyImmediate(tex);
+                AssetDatabase.ImportAsset(tp);
+                var ti = (TextureImporter)AssetImporter.GetAtPath(tp);
+                ti.alphaIsTransparency = true;
+                ti.wrapMode = TextureWrapMode.Clamp;
+                ti.SaveAndReimport();
+            }
+            var m = AssetDatabase.LoadAssetAtPath<Material>(mp);
+            if (m == null)
+            {
+                m = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
+                AssetDatabase.CreateAsset(m, mp);
+            }
+            m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(tp));
+            m.SetColor("_BaseColor", Color.white);
+            m.SetFloat("_AlphaClip", 1f);
+            m.SetFloat("_Cutoff", 0.4f);
+            m.EnableKeyword("_ALPHATEST_ON");
+            m.renderQueue = (int)RenderQueue.AlphaTest;
+            EditorUtility.SetDirty(m);
+            var go = new GameObject("Snowfall");
+            go.transform.SetParent(root, false);
+            go.AddComponent<Snowfall>().flake = m;
         }
 
         // ───────────────────────── mode points ─────────────────────────

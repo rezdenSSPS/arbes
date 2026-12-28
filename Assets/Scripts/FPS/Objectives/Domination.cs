@@ -277,6 +277,12 @@ namespace AirsoftFPS
             statusChip.SetActive(false);
         }
 
+        public override void MapMarkers(List<MapMarker> into)
+        {
+            foreach (var p in points)
+                into.Add(new MapMarker { pos = p.pos, letter = p.label, color = p.owner == 0 ? Fg : TeamColor(p.owner), pulse = p.contested });
+        }
+
         public override void UpdateHud(Camera cam, RectTransform markerLayer)
         {
             var nm = NetworkManager.Singleton;

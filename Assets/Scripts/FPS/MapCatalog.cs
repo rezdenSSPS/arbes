@@ -21,6 +21,8 @@ namespace AirsoftFPS
             new MapInfo { scene = "AirsoftWarehouse", name = "Warehouse", wind = 0f },   // 60 x 60 m CQB: hall, office block, loading yards
             new MapInfo { scene = "AirsoftOutpost", name = "Outpost", wind = 0.8f },     // 68 x 47 m walled compound: two spawn rooms, open MID, six corridors
             new MapInfo { scene = "AirsoftForest", name = "Forest", wind = 0.6f },       // 80 x 80 m woodland: camps, dry creek, two cabins (trees shelter)
+            new MapInfo { scene = "AirsoftHarbor", name = "Harbor", wind = 1f },         // 76 x 54 m cargo quay: moored ship, container yard, transit shed
+            new MapInfo { scene = "AirsoftAlpine", name = "Alpine", wind = 0.8f },       // 76 x 76 m snowed-in base: frozen lake, two chalets, trenches, lookouts
         };
 
         public static int Count => Maps.Length;

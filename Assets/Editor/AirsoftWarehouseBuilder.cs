@@ -106,7 +106,7 @@ namespace AirsoftFPS.Editor
         static float PreviewHalf(string sceneName)
         {
             if (sceneName == "AirsoftWarehouse") return Half + 1.5f;
-            float h = AirsoftBlenderMapBuilder.PreviewHalfFor(sceneName);   // Outpost, Forest
+            float h = AirsoftBlenderMapBuilder.PreviewHalfFor(sceneName);   // the Blender maps
             return h > 0f ? h : 42f;
         }
 

@@ -19,7 +19,10 @@ namespace AirsoftFPS
     {
         const float Size = 168f;          // on-screen diameter (1280x720 reference)
         const float ViewMeters = 56f;     // world metres across the minimap
-        const float ArenaHalf = 46f;      // photographed area: -46..46 (playable -40..40 plus the walls)
+        public const float ArenaHalf = 46f;   // photographed area: -46..46 (playable -40..40 plus the walls)
+
+        // The top-down shot of the current arena (BigMap shows it too); null until it is taken.
+        public static Texture ArenaTexture { get; private set; }
         const int TexSize = 512;
         const float Ppm = Size / ViewMeters;
         const float DotEdge = Size * 0.5f - 8f;
@@ -247,10 +250,12 @@ namespace AirsoftFPS
 
             map.texture = tex;
             map.enabled = true;
+            ArenaTexture = tex;
         }
 
         void OnDestroy()
         {
+            if (ArenaTexture == tex) ArenaTexture = null;
             if (tex != null) { tex.Release(); Destroy(tex); }
         }
     }

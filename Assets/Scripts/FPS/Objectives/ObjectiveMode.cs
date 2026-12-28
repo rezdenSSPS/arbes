@@ -437,6 +437,10 @@ namespace AirsoftFPS
         public virtual void BuildHud(RectTransform widget, RectTransform markers) { }
         public virtual void UpdateHud(Camera cam, RectTransform markers) { }
 
+        // Objectives on the full-screen map (BigMap, M): a letter in a coloured disc at a world position.
+        public struct MapMarker { public Vector3 pos; public string letter; public Color color; public bool pulse; }
+        public virtual void MapMarkers(List<MapMarker> into) { }
+
         protected void MarkDirty() => dirty = true;
 
         protected void AddTeamScore(int team, int amount)

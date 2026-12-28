@@ -126,6 +126,7 @@ namespace AirsoftFPS
                     AirsoftAudio.Impact(hit);   // every peer flies its own copy of each BB: one impact sound each
                     var cb = onHit;
                     onHit = null;
+                    if (cb != null) TrainingRange.ReportHit(hit);   // the shooter's own BB: range targets fall
                     cb?.Invoke(hit);
                     return;
                 }

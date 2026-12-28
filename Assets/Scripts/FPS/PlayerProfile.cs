@@ -22,6 +22,7 @@ namespace AirsoftFPS
         public string loadoutPrimary = "";
         public string loadoutSecondary = "";
         public int bbWeightIndex = 1;   // index into BBBallistics.Weights (default 0.25 g)
+        public List<WeaponFinish> finishes = new List<WeaponFinish>();   // weapon finish per weapon (WeaponSkins)
     }
 
     [Serializable]
@@ -34,6 +35,8 @@ namespace AirsoftFPS
         public float time;   // Time.unscaledTime when committed
         public int xpBefore, xpAfter;
         public int kills, hits, enemyKills;
+        public int shots;                 // trigger pulls (hits / shots = accuracy; a shotgun pull can hit more than once)
+        public int bestStreak, hitsTaken;
         public int revives;   // Medic mode
         public int objPoints; // objective points scored (caps, plants/defuses, extracts, revives)
         public bool won, completed;
@@ -255,6 +258,8 @@ namespace AirsoftFPS
         public static void Commit(MatchXp m, int deaths, int hitsTaken, int bestStreak, List<string> weaponKills)
         {
             var d = Data;
+            m.bestStreak = bestStreak;
+            m.hitsTaken = hitsTaken;
             m.xpBefore = d.totalXp;
             int xp = 0;
             if (m.completed) { xp += XP_MATCH; m.lines.Add(("Match", XP_MATCH)); }
@@ -289,7 +294,7 @@ namespace AirsoftFPS
             foreach (var w in weaponKills) AddWeaponKill(w);
             d.totalXp += xp;
             m.xpAfter = d.totalXp;
-            for (int l = m.LevelBefore + 1; l <= m.LevelAfter; l++) m.unlocked.AddRange(AirsoftLook.UnlocksAt(l));
+            for (int l = m.LevelBefore + 1; l <= m.LevelAfter; l++) { m.unlocked.AddRange(AirsoftLook.UnlocksAt(l)); m.unlocked.AddRange(WeaponSkins.UnlocksAt(l)); }
             m.serial = (LastMatch?.serial ?? 0) + 1;
             m.time = Time.unscaledTime;
             LastMatch = m;
@@ -443,7 +448,7 @@ namespace AirsoftFPS
                 {
                     weapon = player.GetComponent<WeaponController>();
                     health = player.GetComponent<Health>();
-                    if (weapon != null) weapon.OnHitMarker += OnHit;
+                    if (weapon != null) { weapon.OnHitMarker += OnHit; weapon.OnShot += OnShot; }
                 }
                 lastHp = -1;
             }
@@ -477,9 +482,11 @@ namespace AirsoftFPS
 
         void Unhook()
         {
-            if (weapon != null) weapon.OnHitMarker -= OnHit;
+            if (weapon != null) { weapon.OnHitMarker -= OnHit; weapon.OnShot -= OnShot; }
             weapon = null; health = null; player = null;
         }
+
+        void OnShot() { if (active) match.shots++; }
 
         void OnHit(Vector3 point)
         {

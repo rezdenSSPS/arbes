@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using Unity.Netcode;
 using UnityEngine;
@@ -313,6 +314,18 @@ namespace AirsoftFPS
 
             for (int t = 1; t <= 2; t++) flagMarkers[t] = ObjectiveHUD.Marker.Create(markers, "F", TeamColor(t));
             baseMarker = ObjectiveHUD.Marker.Create(markers, "H", Accent);
+        }
+
+        // Each flag where it is now (on its carrier while carried), pulsing when away from home.
+        public override void MapMarkers(List<MapMarker> into)
+        {
+            for (int t = 1; t <= 2; t++)
+            {
+                var f = flags[t];
+                Vector3 at = f.state == FlagState.Home ? f.home : f.pos;
+                if (f.state == FlagState.Carried) { var tr = FindPlayer(f.carrier); if (tr != null) at = tr.position; }
+                into.Add(new MapMarker { pos = at, letter = "F", color = TeamColor(t), pulse = f.state != FlagState.Home });
+            }
         }
 
         public override void UpdateHud(Camera cam, RectTransform markers)

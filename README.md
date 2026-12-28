@@ -11,7 +11,7 @@ Unity 6.6 (URP), Netcode for GameObjects, Unity Relay.
 
 ## O hře
 
-Hráči se utkají na dvou low-poly mapách s replikami airsoftových zbraní (GBB pistole, AEG, pružinové pušky).
+Hráči se utkají na šesti low-poly mapách s replikami airsoftových zbraní (GBB pistole, AEG, pružinové pušky).
 Místo okamžitého zásahu (hitscan) létají skutečné kuličky (BB) s úsťovou rychlostí, gravitací, hop-upem a odporem
 vzduchu. Zásahy ověřuje server. Hra má 13 režimů: kooperaci proti AI, klasický deathmatch, airsoftový Milsim
 („jeden zásah = HIT“, dojdi zpět na základnu), objektivové režimy (vlajky, body, bomba, VIP, medik) i party režimy
@@ -32,10 +32,15 @@ profil se statistikami, XP a odemykáním vzhledu. **Texty ve hře jsou anglicky
 | ![Mapa Outpost shora](Assets/Resources/MapPreviews/AirsoftOutpost.png) | ![Mapa Forest shora](Assets/Resources/MapPreviews/AirsoftForest.png) |
 | 68 × 47 m, obezděný areál podle návrhu MAP 01: dvě spawnové místnosti, otevřený střed (MID), šest chodeb (LINK, SHORT, LONG), 17 krytů. Scéna `AirsoftOutpost`. | 80 × 80 m les: tábory týmů, vyschlý potok s lávkou uprostřed, dva sruby, ~130 stromů, keře, balvany a padlé kmeny. Scéna `AirsoftForest`. |
 
+| Harbor | Alpine |
+|---|---|
+| ![Mapa Harbor shora](Assets/Resources/MapPreviews/AirsoftHarbor.png) | ![Mapa Alpine shora](Assets/Resources/MapPreviews/AirsoftAlpine.png) |
+| 76 × 54 m přístavní molo se třemi cestami: paluba zakotvené lodi (o 1,5 m výš, tři lávky, průchozí můstek), kontejnerový dvůr pod portálovým jeřábem se dvěma průchozími kontejnery a sklad s regály. Scéna `AirsoftHarbor`. | 76 × 76 m zasněžená horská základna: zamrzlé jezero uprostřed, dvě dvoupatrové chaty s balkony a schody, sněhové zákopy, vyhlídky na kopcích, lanovka. Sněží (`Snowfall`). Scéna `AirsoftAlpine`. |
+
 Obrázky jsou náhledy map shora, které editor vykresluje pro hlasování v lobby (`Assets/Resources/MapPreviews`).
-Všechny mapy mají body pro všechny režimy. Na Town, Warehouse a Forest začínají Červení na severu a Modří na jihu,
-na Outpostu Červení na západě (Room 1) a Modří na východě (Room 2). Outpost a Forest jsou středově souměrné,
-takže oba týmy mají stejné cesty. Obě jsou vymodelované v Blenderu (viz [Mapy z Blenderu](#mapy-z-blenderu)).
+Všechny mapy mají body pro všechny režimy. Na Town, Warehouse, Forest a Alpine začínají Červení na severu a Modří na jihu,
+na Outpostu (Room 1 / Room 2) a v Harboru Červení na západě a Modří na východě. Outpost, Forest a Alpine jsou středově
+souměrné, Harbor zrcadlově (západ / východ), takže oba týmy mají stejné cesty. Tyto mapy jsou vymodelované v Blenderu (viz [Mapy z Blenderu](#mapy-z-blenderu)).
 
 ## Jak hrát
 
@@ -60,7 +65,7 @@ už používá jiná spuštěná hra na stejném počítači, hostování skonč
 
 ### Lobby
 - Hostitel vybírá režim (karty, nebo klávesa **M**; seznam režimů se posouvá kolečkem myši), časový limit
-  (Off / 5 / 10 / 15 min), počet botů (posuvník **BOTS** 0–7, 0 = bez botů) a obtížnost botů. Boti se vejdou jen do
+  (Off / 5 / 10 / 15 min), počet botů (posuvník **BOTS** 0–7, 0 = bez botů) a obtížnost botů (Easy / Normal / Hard / **Expert** – Expert reaguje skoro hned a skoro nemine). Boti se vejdou jen do
   volných míst (lobby má 8 míst), takže když se připojí další hráči, boti uvolní místo a po odchodu hráče se vrátí.
 - Každý hráč si nastaví jméno (callsign), postavu (**CUSTOMIZE**), hlasuje o mapě a dá **READY UP** (klávesa **R**).
   Hlasovat jde i pro **RANDOM MAP**: mapa se vylosuje při startu z map, které zvolený režim umí, a pokud to jde,
@@ -78,7 +83,11 @@ už používá jiná spuštěná hra na stejném počítači, hostování skonč
 - Okna Armory, Profil a Účet se zavírají tlačítkem CLOSE nebo klávesou Esc.
 - **Armory** (tlačítko ARMORY v hlavním menu): všech 10 replik na kartách – model se otáčí ve 3D, pod ním název, krátký popis
   (co to je a k čemu), poškození / kadence / zásobník a cena. Startovní zbraně mají STARTER, koupené OWNED, zamčené
-  podle ranku jsou vybledlé a ukazují potřebný rank. Pod nimi výběr váhy kuliček.
+  podle ranku jsou vybledlé a ukazují potřebný rank. Koupená zbraň má pod modelem řadu **povrchových úprav**
+  (Factory, Desert od úrovně 3, Woodland 5, Urban 7, Arctic 10, Crimson 13, Midnight 16, Gold 20): kliknutím na odemčenou
+  se replika přebarví (pažba, předpažbí a plasty, u některých i kov), zamčená ukáže potřebnou úroveň. Volba se ukládá
+  pro každou zbraň do profilu a platí pro tvou zbraň z pohledu první osoby; ostatní hráči vidí tovární povrch.
+  Pod kartami výběr váhy kuliček.
 - **Pravidla zápasu** (tlačítko **RULES** dole vedle chatu, odznak CUSTOM = něco se liší od normální hry): host nastaví
   zdraví (50–200 HP, i boti), rychlost pohybu (75–150 %), skok (normální / vysoký / „měsíc“ s nízkou gravitací),
   čas respawnu (1 / 3 / 6 / 10 s), životy (∞ / 1 / 3 / 5 – kdo je vyčerpá, už se nevrátí; vyhrává poslední hráč / tým,
@@ -103,6 +112,7 @@ už používá jiná spuštěná hra na stejném počítači, hostování skonč
 | Prohlídka zbraně | T (zruší ji střelba, míření, přebíjení, sprint nebo přepnutí) |
 | Zbraně | 1 – 0, kolečko myši |
 | Scoreboard | Tab (držet) |
+| Velká mapa (celá aréna, ty, spoluhráči, cíle režimu) | M (znovu M zavře) |
 | Interakce | E (držet): položit / zneškodnit bombu, evakuace VIP, oživení medikem |
 | Vzdát se (Medic, když jsi dole) | G (držet) |
 | Další spoluhráč při sledování (Bomb) | levé tlačítko myši / Space |
@@ -117,7 +127,7 @@ při chůzi, minimapa. Ukládá se do PlayerPrefs.
 
 Pravidla zápasu volí host v lobby (platí pro všechny):
 - **Vítr** OFF / LIGHT / STRONG: na začátku zápasu se losuje směr a síla (u LIGHT asi 2,5 m/s, u STRONG asi 5 m/s ± 20 %).
-  Na Town fouká naplno, na Outpostu 0,8×, v lese 0,6× (stromy), ve Warehouse (uvnitř) vůbec. Vítr ukazují rukávy
+  Na Town a v Harboru fouká naplno, na Outpostu a Alpine 0,8×, v lese 0,6× (stromy), ve Warehouse (uvnitř) vůbec. Vítr ukazují rukávy
   u spawnů obou týmů a čip se šipkou pod minimapou. Vítr je i slyšet (`WindAmbience`): hlasitost podle síly, s nárazy,
   pod střechou tlumeně; vypíná se spolu s ambiencí v nastavení zvuku.
 - **Zamlžování brýlí** ON / OFF: buď se mlží všem stejně rychle (bez ohledu na typ brýlí), nebo nikomu. Otírá se klávesou F.
@@ -152,6 +162,18 @@ vyhrává lepší skóre (Juggernaut a One in the Chamber: nejvíc killů, v One
 při přesné shodě je remíza. V týmových režimech je vypnutý friendly fire. Po spawnu mají hráči 3 s ochranu, která
 skončí prvním výstřelem.
 
+**Trénink** (tlačítko **TRAINING** v hlavním menu): soukromá hra jen na tvém počítači (nikdo se nepřipojí) rovnou
+v Town – Free-for-All jen pro tebe, bez botů a bez časového limitu, vždy ve dne. Stojíš na západním konci hlavní ulice
+a podél ní je 6 sklopných terčů na 8–48 m s cedulkou vzdálenosti; zásah terč sklopí a za ~2 s se zase zvedne. Panel
+vlevo tě provede ovládáním krok po kroku (pohyb, sprint, skok a přikrčení, střelba, míření, přebití, kouřový granát,
+velká mapa) a každý splněný krok sám odškrtne; pak můžeš střílet dál. Odchod přes pauzu (Esc). Nastavení lobby, která
+trénink dočasně změní (režim, boti, mapa, noc), se pak vrátí; nic se neukládá a trénink nedává XP.
+
+**Velká mapa** (M): celá aréna shora (stejný snímek jako minimapa), vždy severem nahoru; tvoje šipka, spoluhráči
+(jako na minimapě – ve FFA nikdo) a cíle režimu: body v Domination v barvě vlastníka, vlajky v CTF (i u nosiče),
+místa A/B a bomba v Bomb (útočníci ji vidí vždy, obránci až položenou). Hra mezitím běží, můžeš se hýbat; pauza
+nebo konec zápasu mapu zavře.
+
 V zápase je vpravo nahoře **tabulka lídrů**: pořadí jako na scoreboardu (Tab), prvních pět hráčů s počtem killů
 (v Milsimu a Medicu zásahů), v týmových režimech v barvách týmů; vlastní řádek je zvýrazněný a když nejsi v první
 pětce, přidá se dole s tvým pořadím. Kill feed je pod ní. Lišta zbraní dole ukazuje jen zbraně, které v tomto
@@ -170,6 +192,8 @@ Statistiky jsou v `Assets/Scripts/FPS/WeaponData.cs`.
 V pohledu z první osoby drží zbraň obě ruce v rukavicích (`ViewmodelHands`): pravá ruka je pořád na rukojeti,
 levá u pistolí a revolveru podpírá zespodu (držení obouruč), u samopalů a pušek drží předpažbí. Při přebití a
 prohlídce se ruce plynule přesunou do animace a po ní zpátky na zbraň.
+Ruce se skládají v kódu z hladkých tvarů: dlaň, prsty jako jedna síť ohýbaná třemi klouby, taktická rukavice
+s chráničem kloubů a rukáv. Snímky všech držení udělá *Tools → Airsoft → Play Check: Hands View* (`Logs/Hands_*.png`).
 
 **Váha kuliček** (Armory): 0,20 g a 0,25 g (výchozí) jsou zdarma, 0,28 g a 0,32 g se kupují. Těžší kulička vyletí
 pomaleji, ale méně ji brzdí vzduch a méně ji unáší vítr, takže na dálku drží dráhu líp.
@@ -204,7 +228,7 @@ dotčené scény, takže ruční úpravy v nich se ztratí.
 | Check Spawn Points | report: umístění spawnů, silnice, z jak velké části mapy je bod vidět |
 | Update Arena Map Layout (objective points) | `ObjectiveMapSetup`: body režimů na Town (základny, A/B/C, místa bomby, VIP) |
 | Build Warehouse Map | `AirsoftWarehouseBuilder`: celá scéna `AirsoftWarehouse` včetně NavMeshe, přidá ji do build settings |
-| Build Outpost Map / Build Forest Map | `AirsoftBlenderMapBuilder`: scéna z FBX z Blenderu (kolize, materiály, světlo, NavMesh, spawny, body režimů), přidá ji do build settings |
+| Build Outpost / Forest / Harbor / Alpine Map | `AirsoftBlenderMapBuilder`: scéna z FBX z Blenderu (kolize, materiály, světlo, NavMesh, spawny, body režimů), přidá ji do build settings |
 | Render Map Previews | náhledy map pro lobby do `Assets/Resources/MapPreviews` |
 | Check Map NavMesh | `MapNavCheck`: všechny spawny a body režimů na všech mapách leží na NavMeshi a dá se k nim dojít |
 | Fix Network Prefab IDs | zapíše síťová ID prefabů `FPSPlayer` a `Enemy` (potom restartuj virtuální hráče MPPM) |
@@ -224,27 +248,31 @@ Některé kroky jdou spustit i bez otevřeného editoru (batch mode), např.:
 Další metody: `AirsoftFPS.Editor.AirsoftWarehouseBuilder.RenderMapPreviews` (v batch mode jako samostatný druhý krok)
 a `AirsoftFPS.Editor.ObjectiveMapSetup.UpdateArenaLayout`.
 
-**Pozadí menu** jsou skutečné snímky ze hry (`Assets/Resources/MenuShots/m<mapa>_g<režim>_<n>.jpg`). Fotí je
-`MenuShotsCapture`: odehraje zápas s boty a ve chvíli, kdy bot střílí, vyfotí pohled z první osoby s replikou,
-přes rameno bota a kamerou za botem. Všechny kombinace mapa / režim / zbraň najednou: `tools/menu_shots.sh`
-(Unity s projektem nesmí být otevřené). Menu je prolíná s pomalým posunem a zoomem a dole ukazuje mapu a režim;
-lobby má zase tmavé pozadí.
+**Pozadí menu** jsou krátká videa ze skutečných zápasů (`Assets/Resources/MenuClips/m<mapa>_g<režim>_<n>.mp4`,
+1280 × 720, 30 fps, 6 s, H.264 bez zvuku). Natáčí je `MenuShotsCapture` ve video módu (`MenuShotsCapture.Clips.cs`):
+odehraje zápas s boty a natočí dva záběry bojujícího bota – kameru přes rameno, která ho sleduje, a pomalý oblet
+kolem něj. Během natáčení běží hra na pevných 30 fps (`Time.captureFramerate`), takže je video plynulé, ať se snímek
+kreslí jakkoli dlouho; kóduje se vestavěným `MediaEncoder` (ffmpeg není potřeba). Všechny zápasy najednou:
+`tools/menu_clips.sh`, jen některé: `tools/menu_clips.sh 4 7` (Unity s projektem nesmí být otevřené). Menu videa
+prolíná s mírným zoomem a dole ukazuje mapu a režim. Bez videí se použijí statické snímky
+(`Assets/Resources/MenuShots`, `tools/menu_shots.sh`). Kontrola: `AirsoftFPS.Editor.MenuVideoCheck.RunBatch`.
 
 Nová mapa potřebuje: scénu v build settings, záznam v `MapCatalog.Maps`, komponentu `MapLayout` s body režimů,
 `SpawnPoint`y a náhled v `Resources/MapPreviews`.
 
 ### Mapy z Blenderu
-Outpost a Forest jsou skripty pro Blender (`tools/Blender/build_outpost.py`, `build_forest.py`, společné pomůcky
+Outpost, Forest, Harbor a Alpine jsou skripty pro Blender (`tools/Blender/build_<mapa>.py`, společné pomůcky
 v `airsoft_bpy.py`), žádné ruční modelování. Skript postaví mapu, uloží `.blend` vedle sebe a vyexportuje
-`Assets/Models/Maps/<Mapa>.fbx`; Unity z FBX postaví scénu (`Tools/Airsoft/Build Outpost Map` / `Build Forest Map`).
+`Assets/Models/Maps/<Mapa>.fbx`; Unity z FBX postaví scénu (`Tools/Airsoft/Build <Mapa> Map`).
 ```bash
 /Applications/Blender.app/Contents/MacOS/Blender -b --python tools/Blender/build_outpost.py -- "$PWD/Assets/Models/Maps/Outpost.fbx" "$PWD/tools/Blender/outpost.blend"
 ```
 ```bash
 /Applications/Unity/Hub/Editor/6000.6.8f1/Unity.app/Contents/MacOS/Unity -batchmode -quit -projectPath "$PWD" -executeMethod AirsoftFPS.Editor.AirsoftBlenderMapBuilder.BuildAll
 ```
-Potom náhledy jako samostatný krok (`AirsoftWarehouseBuilder.RenderMapPreviews`). Co s objektem udělá Unity, říká jeho
+Jen jedna mapa: přidej `-onlyMap Harbor`. Potom náhledy jako samostatný krok (`AirsoftWarehouseBuilder.RenderMapPreviews`). Co s objektem udělá Unity, říká jeho
 jméno v Blenderu: `VIS_…` jen vizuál bez kolize, `MMH_…` navíc schované na minimapě (střechy, koruny stromů),
+`COL_…` jen kolize, nic se nekreslí (pevná část střechy `MMH_…`, neviditelné zábrany), `GP_Light_n` světlo v místnosti,
 `GP_…` prázdné objekty pro herní body (`GP_Spawn_R_n` / `GP_Spawn_B_n` / `GP_Spawn_F_n`, `GP_Enemy_n`,
 `GP_RedBase`, `GP_BlueBase`, `GP_CP_A..C`, `GP_Bomb_A..B`, `GP_VipStart`, `GP_VipExtract`), `Probe_*` kontrola os,
 vše ostatní dostane MeshCollider. Jméno materiálu v Blenderu určuje zvuk kroků a dopadů (`Surfaces.cs`: „Wood“,
@@ -274,21 +302,23 @@ Assets/
     PlayerProfile.cs         lokální profil, statistiky, XP
     MapCatalog.cs, MapLayout.cs, MilsimZone.cs, MinimapHidden.cs, AutoConnect.cs
     UI/                      UIKit (barvy, písma, prvky), UIPoly, GameSettings, SettingsScreen, Minimap, ProfileUI,
-                             MenuShowcase (pozadí menu a lobby ze snímků ze hry)
+                             MenuShowcase (pozadí menu a lobby: videa / snímky ze hry)
     Objectives/              ObjectiveMode, RoundMode, CaptureTheFlag, Domination, Medic, BombMode, VipEscort,
                              ObjectiveHUD, MapManifest
   Editor/                    AirsoftSceneBuilder, AirsoftMapBuilder, AirsoftWarehouseBuilder, AirsoftBlenderMapBuilder,
                              ObjectiveMapSetup, AirsoftAssetSetup, kontroly *LogicCheck / *PlayCheck, MapNavCheck,
-                             MenuShotsCapture (snímky pro pozadí menu)
-  Scenes/                    AirsoftLobby, AirsoftArena (Town), AirsoftWarehouse, AirsoftOutpost, AirsoftForest
+                             MenuShotsCapture (videa a snímky pro pozadí menu)
+  Scenes/                    AirsoftLobby, AirsoftArena (Town), AirsoftWarehouse, AirsoftOutpost, AirsoftForest,
+                             AirsoftHarbor, AirsoftAlpine
                              (+ složky s NavMeshem)
-  Models/Maps/               Outpost.fbx, Forest.fbx (export z Blenderu)
+  Models/Maps/               Outpost.fbx, Forest.fbx, Harbor.fbx, Alpine.fbx (export z Blenderu)
   Prefabs/                   FPSPlayer, Enemy
-  Resources/                 AirsoftUI/Fonts, MapPreviews, MenuShots (pozadí menu), MapManifest.asset
+  Resources/                 AirsoftUI/Fonts, MapPreviews, MenuClips + MenuShots (pozadí menu), MapManifest.asset
   ThirdParty/Quaternius/     low-poly modely (postavy, zbraně, budovy, ulice, příroda, rekvizity)
   DefaultNetworkPrefabs.asset   seznam síťových prefabů
 tools/Blender/                skripty map pro Blender (+ .blend)
-tools/menu_shots.sh          znovu nafotí pozadí menu (zápasy s boty v batch módu)
+tools/menu_clips.sh          znovu natočí videa pro pozadí menu (zápasy s boty v batch módu)
+tools/menu_shots.sh          znovu nafotí statické snímky (záloha bez videí)
 .github/workflows/build.yml  CI build
 docs/BUILD.md                návod na build a itch.io
 DEVLOG.md                    vývojový deník
