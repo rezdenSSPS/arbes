@@ -1,4 +1,4 @@
-# Shared helpers for the map scripts (build_outpost.py, build_forest.py, build_harbor.py).
+# Shared helpers for the map scripts (build_outpost.py, build_forest.py, build_harbor.py, build_alpine.py).
 #
 # Conventions (all scripts):
 #   - metres; Blender X = east, Blender Y = north, Blender Z = up. The FBX export below turns that into

@@ -22,7 +22,7 @@ namespace AirsoftFPS
         static readonly string[] Wood = { "wood", "crate", "pallet", "desk", "plank", "tree", "trunk", "log", "door", "table", "shelf", "yellowbox" };
         static readonly string[] Soft =
         {
-            "grass", "verge", "sand", "bag", "dirt", "mud", "ground", "shrink", "cloth", "tyre", "tire", "cardboard",
+            "grass", "verge", "snow", "sand", "bag", "dirt", "mud", "ground", "shrink", "cloth", "tyre", "tire", "cardboard",
             "bush", "leaf", "leaves", "foliage", "hay", "mattress", "cushion"
         };
 

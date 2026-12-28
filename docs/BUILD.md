@@ -18,8 +18,8 @@ Spouští se:
 - **automaticky po pushnutí tagu** `v*` (např. `v0.2.0`). Build z tagu se na itch.io nahraje vždy, když je nastavené.
 
 Scény do buildu se berou z *File → Build Profiles → Scene List* (`ProjectSettings/EditorBuildSettings.asset`):
-`AirsoftLobby`, `AirsoftArena` (mapa Town), `AirsoftWarehouse`, `AirsoftOutpost`, `AirsoftForest`
-a `AirsoftHarbor`. Nová scéna, kterou tam nepřidáš, v buildu nebude. *Tools → Airsoft → Rebuild All Scenes* ostatní
+`AirsoftLobby`, `AirsoftArena` (mapa Town), `AirsoftWarehouse`, `AirsoftOutpost`, `AirsoftForest`, `AirsoftHarbor`
+a `AirsoftAlpine`. Nová scéna, kterou tam nepřidáš, v buildu nebude. *Tools → Airsoft → Rebuild All Scenes* ostatní
 mapy v seznamu nechává a *Build … Map* svou mapu do seznamu přidá sám. Nová mapa musí být navíc
 v `MapCatalog.Maps`, jinak se o ní v lobby nedá hlasovat.
 

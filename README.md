@@ -32,15 +32,15 @@ profil se statistikami, XP a odemykáním vzhledu. **Texty ve hře jsou anglicky
 | ![Mapa Outpost shora](Assets/Resources/MapPreviews/AirsoftOutpost.png) | ![Mapa Forest shora](Assets/Resources/MapPreviews/AirsoftForest.png) |
 | 68 × 47 m, obezděný areál podle návrhu MAP 01: dvě spawnové místnosti, otevřený střed (MID), šest chodeb (LINK, SHORT, LONG), 17 krytů. Scéna `AirsoftOutpost`. | 80 × 80 m les: tábory týmů, vyschlý potok s lávkou uprostřed, dva sruby, ~130 stromů, keře, balvany a padlé kmeny. Scéna `AirsoftForest`. |
 
-| Harbor |
-|---|
-| ![Mapa Harbor shora](Assets/Resources/MapPreviews/AirsoftHarbor.png) |
-| 76 × 54 m přístavní molo se třemi cestami: paluba zakotvené lodi (o 1,5 m výš, tři lávky, průchozí můstek), kontejnerový dvůr pod portálovým jeřábem se dvěma průchozími kontejnery a sklad s regály. Scéna `AirsoftHarbor`. |
+| Harbor | Alpine |
+|---|---|
+| ![Mapa Harbor shora](Assets/Resources/MapPreviews/AirsoftHarbor.png) | ![Mapa Alpine shora](Assets/Resources/MapPreviews/AirsoftAlpine.png) |
+| 76 × 54 m přístavní molo se třemi cestami: paluba zakotvené lodi (o 1,5 m výš, tři lávky, průchozí můstek), kontejnerový dvůr pod portálovým jeřábem se dvěma průchozími kontejnery a sklad s regály. Scéna `AirsoftHarbor`. | 76 × 76 m zasněžená horská základna: zamrzlé jezero uprostřed, dvě dvoupatrové chaty s balkony a schody, sněhové zákopy, vyhlídky na kopcích, lanovka. Sněží (`Snowfall`). Scéna `AirsoftAlpine`. |
 
 Obrázky jsou náhledy map shora, které editor vykresluje pro hlasování v lobby (`Assets/Resources/MapPreviews`).
-Všechny mapy mají body pro všechny režimy. Na Town, Warehouse a Forest začínají Červení na severu a Modří na jihu,
-na Outpostu (Room 1 / Room 2) a v Harboru Červení na západě a Modří na východě. Outpost a Forest jsou středově
-souměrné a Harbor zrcadlově (západ / východ), takže oba týmy mají stejné cesty. Tyto mapy jsou vymodelované v Blenderu (viz [Mapy z Blenderu](#mapy-z-blenderu)).
+Všechny mapy mají body pro všechny režimy. Na Town, Warehouse, Forest a Alpine začínají Červení na severu a Modří na jihu,
+na Outpostu (Room 1 / Room 2) a v Harboru Červení na západě a Modří na východě. Outpost, Forest a Alpine jsou středově
+souměrné, Harbor zrcadlově (západ / východ), takže oba týmy mají stejné cesty. Tyto mapy jsou vymodelované v Blenderu (viz [Mapy z Blenderu](#mapy-z-blenderu)).
 
 ## Jak hrát
 
@@ -127,7 +127,7 @@ při chůzi, minimapa. Ukládá se do PlayerPrefs.
 
 Pravidla zápasu volí host v lobby (platí pro všechny):
 - **Vítr** OFF / LIGHT / STRONG: na začátku zápasu se losuje směr a síla (u LIGHT asi 2,5 m/s, u STRONG asi 5 m/s ± 20 %).
-  Na Town a v Harboru fouká naplno, na Outpostu 0,8×, v lese 0,6× (stromy), ve Warehouse (uvnitř) vůbec. Vítr ukazují rukávy
+  Na Town a v Harboru fouká naplno, na Outpostu a Alpine 0,8×, v lese 0,6× (stromy), ve Warehouse (uvnitř) vůbec. Vítr ukazují rukávy
   u spawnů obou týmů a čip se šipkou pod minimapou. Vítr je i slyšet (`WindAmbience`): hlasitost podle síly, s nárazy,
   pod střechou tlumeně; vypíná se spolu s ambiencí v nastavení zvuku.
 - **Zamlžování brýlí** ON / OFF: buď se mlží všem stejně rychle (bez ohledu na typ brýlí), nebo nikomu. Otírá se klávesou F.
@@ -228,7 +228,7 @@ dotčené scény, takže ruční úpravy v nich se ztratí.
 | Check Spawn Points | report: umístění spawnů, silnice, z jak velké části mapy je bod vidět |
 | Update Arena Map Layout (objective points) | `ObjectiveMapSetup`: body režimů na Town (základny, A/B/C, místa bomby, VIP) |
 | Build Warehouse Map | `AirsoftWarehouseBuilder`: celá scéna `AirsoftWarehouse` včetně NavMeshe, přidá ji do build settings |
-| Build Outpost / Forest / Harbor Map | `AirsoftBlenderMapBuilder`: scéna z FBX z Blenderu (kolize, materiály, světlo, NavMesh, spawny, body režimů), přidá ji do build settings |
+| Build Outpost / Forest / Harbor / Alpine Map | `AirsoftBlenderMapBuilder`: scéna z FBX z Blenderu (kolize, materiály, světlo, NavMesh, spawny, body režimů), přidá ji do build settings |
 | Render Map Previews | náhledy map pro lobby do `Assets/Resources/MapPreviews` |
 | Check Map NavMesh | `MapNavCheck`: všechny spawny a body režimů na všech mapách leží na NavMeshi a dá se k nim dojít |
 | Fix Network Prefab IDs | zapíše síťová ID prefabů `FPSPlayer` a `Enemy` (potom restartuj virtuální hráče MPPM) |
@@ -261,7 +261,7 @@ Nová mapa potřebuje: scénu v build settings, záznam v `MapCatalog.Maps`, kom
 `SpawnPoint`y a náhled v `Resources/MapPreviews`.
 
 ### Mapy z Blenderu
-Outpost, Forest a Harbor jsou skripty pro Blender (`tools/Blender/build_<mapa>.py`, společné pomůcky
+Outpost, Forest, Harbor a Alpine jsou skripty pro Blender (`tools/Blender/build_<mapa>.py`, společné pomůcky
 v `airsoft_bpy.py`), žádné ruční modelování. Skript postaví mapu, uloží `.blend` vedle sebe a vyexportuje
 `Assets/Models/Maps/<Mapa>.fbx`; Unity z FBX postaví scénu (`Tools/Airsoft/Build <Mapa> Map`).
 ```bash
@@ -309,9 +309,9 @@ Assets/
                              ObjectiveMapSetup, AirsoftAssetSetup, kontroly *LogicCheck / *PlayCheck, MapNavCheck,
                              MenuShotsCapture (videa a snímky pro pozadí menu)
   Scenes/                    AirsoftLobby, AirsoftArena (Town), AirsoftWarehouse, AirsoftOutpost, AirsoftForest,
-                             AirsoftHarbor
+                             AirsoftHarbor, AirsoftAlpine
                              (+ složky s NavMeshem)
-  Models/Maps/               Outpost.fbx, Forest.fbx, Harbor.fbx (export z Blenderu)
+  Models/Maps/               Outpost.fbx, Forest.fbx, Harbor.fbx, Alpine.fbx (export z Blenderu)
   Prefabs/                   FPSPlayer, Enemy
   Resources/                 AirsoftUI/Fonts, MapPreviews, MenuClips + MenuShots (pozadí menu), MapManifest.asset
   ThirdParty/Quaternius/     low-poly modely (postavy, zbraně, budovy, ulice, příroda, rekvizity)
